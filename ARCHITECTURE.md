@@ -34,7 +34,6 @@ portfolio-builder/
 │   │   │   ├── layout.tsx
 │   │   │   ├── login/page.tsx
 │   │   │   ├── signup/page.tsx
-│   │   │   ├── verify-email/page.tsx
 │   │   │   ├── forgot-password/page.tsx
 │   │   │   └── reset-password/page.tsx
 │   │   ├── dashboard/                # Logged-in area (sidebar layout)
@@ -56,15 +55,13 @@ portfolio-builder/
 │   │       ├── auth/[...all]/route.ts    # Better Auth endpoints
 │   │       ├── upload/route.ts           # Image upload → Cloudinary
 │   │       ├── track/route.ts            # Analytics events
-│   │       ├── ai/route.ts               # Gemini helper (20/day limit)
-│   │       ├── github/route.ts           # Fetch public repos
 │   │       └── resume/[username]/route.ts# Resume PDF download
 │   ├── components/
 │   │   ├── ui/                       # shadcn/ui components (generated)
 │   │   ├── auth/                     # Login/signup forms, social buttons
 │   │   ├── dashboard/                # Sidebar, cards, charts
-│   │   ├── editor/                   # One form per portfolio section
-│   │   ├── templates/                # minimal / modern / creative
+│   │   ├── editor/                   # Editor: tabs, list editor, drag & drop, preview
+│   │   ├── templates/                # minimal / modern / creative + shared parts
 │   │   └── landing/                  # Landing page parts
 │   ├── lib/                          # Plain helper code (no UI)
 │   │   ├── db.ts                     # MongoDB connection (cached)
@@ -74,12 +71,20 @@ portfolio-builder/
 │   │   ├── email.ts                  # sendEmail() with Resend
 │   │   ├── email-templates.ts        # HTML for the 4 emails
 │   │   ├── validations.ts            # All Zod schemas in one place
+│   │   ├── portfolio.ts              # Load / create portfolios (server)
+│   │   ├── portfolio-config.ts       # Section names, templates, colours, limits
+│   │   ├── portfolio-theme.ts        # Light/dark + accent colours for templates
+│   │   ├── cloudinary.ts             # uploadImage()
+│   │   ├── ai.ts                     # Gemini call (fetch) + 20/day limit
+│   │   ├── resume-pdf.tsx            # Resume PDF layout (@react-pdf/renderer)
+│   │   ├── analytics.ts              # Aggregations for the charts
+│   │   ├── request.ts                # IP hash, device + bot detection
 │   │   ├── rate-limit.ts             # MongoDB based rate limiter
 │   │   ├── completeness.ts           # Portfolio score + tips
 │   │   ├── i18n.ts                   # Bangla / English dictionary
 │   │   └── utils.ts
 │   ├── models/                       # Mongoose models (one file each)
-│   ├── actions/                      # Server Actions (save data)
+│   ├── actions/                      # Server Actions: portfolio, contact, messages, github, ai
 │   └── proxy.ts                      # Redirects logged-out users away from /dashboard
 ├── .env.example                      # Every environment variable, explained
 ├── README.md                         # Setup + how to get each free API key
@@ -109,12 +114,13 @@ Portfolio            (one per user)
   template        "minimal" | "modern" | "creative"
   theme           "light" | "dark"
   accentColor     string (hex, e.g. #1F7A5A)
+  language        "en" | "bn"      → language of section titles on the public page
   profile         { name, headline, bio, avatarUrl, location, email, phone }
-  skills          [{ name, level 1-5 }]
-  education       [{ school, degree, startYear, endYear, description }]
-  experience      [{ company, role, startDate, endDate, description }]
-  projects        [{ _id, title, description, imageUrl, tags[], liveUrl, repoUrl }]
-  certificates    [{ title, issuer, year, url }]
+  skills          [string]          e.g. ["React", "Node.js"]
+  education       [{ id, school, degree, start, end, description }]
+  experience      [{ id, company, role, start, end, description }]
+  projects        [{ id, title, description, imageUrl, tags[], liveUrl, repoUrl }]
+  certificates    [{ id, title, issuer, year, url }]
   socials         { github, linkedin, twitter, facebook, website }
   sections        [{ key, visible }]   ← array order = display order (drag & drop)
   testimonialToken string             ← secret part of the request link
@@ -125,8 +131,10 @@ Testimonial
 Message              (contact form)
   userId, name, email, message, read, createdAt
 
-AnalyticsEvent
-  userId, type ("view" | "project_click"), projectId?, device ("mobile" | "tablet" | "desktop"), createdAt
+AnalyticsEvent       (no IPs, no cookies)
+  userId, type ("view" | "project_click"), projectId, device ("mobile" | "tablet" | "desktop"),
+  referrer ("linkedin.com", "" = direct), createdAt
+  index on (userId, createdAt)            TTL: rows older than 1 year are deleted
 
 Post                 (blog)
   userId, title, slug, excerpt, content (Markdown), published, createdAt
@@ -135,25 +143,25 @@ Post                 (blog)
 AiUsage              (AI daily limit)
   userId, day ("2026-11-30"), count       unique index on (userId, day)
 
-RateLimit            (contact form, testimonial form, uploads)
-  key, count, expiresAt                   TTL index deletes old rows automatically
+RateLimit            (contact form, uploads, view counting, testimonial form)
+  _id ("<key>:<window start>"), count, expiresAt
+  one document per key and time window   TTL index deletes old rows automatically
 ```
 
 ## 4. Page list
 
 | URL | Who | What |
 |-----|-----|------|
-| `/` | everyone | Landing page with a live template preview |
-| `/signup`, `/login` | guests | Email/password, Google, GitHub |
-| `/verify-email` | guests | "Check your inbox" + resend link |
+| `/` | everyone | Landing: live preview, real template gallery, FAQ, EN / বাংলা |
+| `/signup`, `/login` | guests | Email/password, Google, GitHub. After sign-up a "check your inbox" screen with a resend button |
 | `/forgot-password`, `/reset-password` | guests | Password reset by email |
 | `/dashboard` | users | Score + tips, quick stats, QR code, share link |
-| `/dashboard/editor` | users | All sections, drag & drop order, live preview |
-| `/dashboard/analytics` | users | Views, project clicks, devices (charts) |
-| `/dashboard/messages` | users | Messages from the contact form |
+| `/dashboard/editor` | users | All sections, drag & drop order, live preview, Publish / Unpublish |
+| `/dashboard/analytics` | users | Views per day, devices, referrers, top projects; 7 / 30 / 90 days |
+| `/dashboard/messages` | users | Contact form inbox: reply, read / unread, delete |
 | `/dashboard/testimonials` | users | Request link, approve / reject |
 | `/dashboard/blog` | users | Write Markdown posts |
-| `/dashboard/settings` | users | Username, publish, private, delete account |
+| `/dashboard/settings` | users | Username, private mode, name, password, sessions |
 | `/admin` | admins | Totals, user list, ban / unban, roles |
 | `/u/[username]` | everyone | Public portfolio (SEO + OG image + contact form) |
 | `/u/[username]/blog/[slug]` | everyone | Public blog post |
@@ -169,3 +177,220 @@ RateLimit            (contact form, testimonial form, uploads)
 - **Zod** — validates every input on the server before it reaches the database.
 - **Rate limiting in MongoDB** — Vercel runs many short-lived server instances,
   so an in-memory counter would reset. A MongoDB collection with a TTL index works everywhere.
+- **Lists inside the portfolio document** — projects, experience, etc. are arrays
+  inside one Portfolio document. A portfolio is always shown as a whole, so one
+  read gets everything. (A separate collection would need joins.)
+
+## 6. How the editor works
+
+```
+ MongoDB ──(server page loads it)──► PortfolioEditor (React state "data")
+                                         │            │
+                         every keystroke │            │ "Save" button
+                                         ▼            ▼
+                             PreviewPane re-renders   Zod check in browser
+                             the REAL template        │
+                                                      ▼
+                                          savePortfolio() Server Action
+                                          (checks session + Zod again)
+                                                      │
+                                                      ▼
+                                                   MongoDB
+```
+
+- **One list editor for four lists.** `ListEditor` handles add / delete / move /
+  expand. Experience, education, projects and certificates only pass a small
+  config of their fields (`components/editor/list-tabs.tsx`).
+- **Drag & drop** uses dnd-kit. The order of the `sections` array is the order
+  on the page. It also works with the keyboard (Space, arrow keys, Space).
+- **Errors** come from the same Zod schema on both sides, with keys like
+  `projects.2.liveUrl`, so the right input turns red and its tab gets a dot.
+- **Unsaved changes**: Ctrl+S saves, and the browser warns before leaving.
+
+## 7. How templates work
+
+- `PortfolioView` picks `MinimalTemplate`, `ModernTemplate` or `CreativeTemplate`.
+- All three share section blocks from `templates/shared.tsx`; they differ in the
+  header, layout and a `variant` that styles the same data differently.
+- **Own colours:** a portfolio's light/dark mode and accent colour are chosen by
+  its owner, not by the visitor. So templates use `pf-*` colours
+  (`bg-pf-bg`, `text-pf-accent-text`…) that read CSS variables set on the
+  template root by `portfolioThemeStyle()`. The accent colour used for text is
+  automatically darkened or lightened when it would be hard to read.
+- **Container queries:** templates use `@3xl:` instead of `md:`. They react to
+  their own width, so they look right in the narrow editor preview AND full screen.
+- **Empty sections hide themselves**, so a new portfolio never shows blank headings.
+- **Who can see `/u/[username]`:** everyone if published and not private; the owner
+  always (with a banner); anyone else gets a 404, so nobody learns a draft exists.
+
+## 8. Contact form
+
+```
+Visitor fills form ──► sendContactMessage() Server Action (via useActionState)
+                          1. honeypot field filled? → pretend success (bot)
+                          2. Zod check (name, email, message)
+                          3. portfolio public? owner not banned?
+                          4. rate limits (per visitor, per portfolio)
+                          5. Message.create()  → owner's inbox
+                          6. sendEmail() to the owner's ACCOUNT email, replyTo = visitor
+```
+
+In the editor preview the form is shown disabled (no username is passed).
+
+## 9. Analytics
+
+```
+Public page ──► <AnalyticsTracker> (client, renders nothing)
+                  • on load: sendBeacon("/api/track", { type: "view", referrer })
+                  • on click of any [data-project-id] link: { type: "project_click" }
+                          │
+                          ▼
+             /api/track  → skip bots, skip the owner, skip drafts
+                         → 1 view per visitor per 30 min (hashed IP in RateLimit)
+                         → AnalyticsEvent.create({ device, referrer })
+                          │
+                          ▼
+     /dashboard/analytics → MongoDB aggregation ($match → $group → $sort)
+                         → Recharts area chart (views/day) + bar chart (devices)
+                         → bar lists (referrers, top projects) + a data table
+```
+
+- Templates do not contain tracking code: project links only carry a
+  `data-project-id` attribute, and one click listener on the page does the rest
+  ("event delegation"). So the editor preview never sends analytics.
+- Days are grouped in Bangladesh time (`Asia/Dhaka`) and empty days are filled
+  with 0, so the line chart has no gaps.
+
+## 10. SEO
+
+| Piece | File | What it does |
+|-------|------|--------------|
+| Title + description | `u/[username]/page.tsx` → `generateMetadata` | Name and headline in Google results |
+| Share image | `u/[username]/opengraph-image.tsx` | 1200×630 PNG with name, headline, skills, accent colour |
+| Structured data | JSON-LD `Person` in the same page | Tells Google the page is about a person |
+| Sitemap | `app/sitemap.ts` → `/sitemap.xml` | Lists every public portfolio |
+| Robots | `app/robots.ts` → `/robots.txt` | Keeps `/dashboard`, `/admin`, `/api` out of search |
+| Hidden pages | `robots: noindex` | Drafts / private portfolios are never indexed |
+
+## 11. GitHub import
+
+`fetchGithubRepos()` (Server Action) calls GitHub's public REST API
+`GET /users/<name>/repos`, drops forks and archived repos, and sorts by stars.
+The dialog turns each ticked repo into a project in the editor's state:
+
+| GitHub field | Project field |
+|--------------|---------------|
+| `name` (`bus-tracker`) | `title` ("Bus Tracker") |
+| `description` | `description` |
+| `language` + `topics` | `tags` (max 8) |
+| `homepage` | `liveUrl` |
+| `html_url` | `repoUrl` |
+
+Repos that are already in the portfolio (same `repoUrl`) cannot be added twice.
+Nothing is saved until the user presses **Save**.
+
+## 12. AI helper
+
+```
+AI button ──► writeWithAi() Server Action
+                1. logged in?  GEMINI_API_KEY set?  Zod check
+                2. reserveAiUse(): ONE atomic update "count < 20 → count + 1"
+                   (50 clicks at the same moment still cannot pass 20)
+                3. buildPrompt(): facts from the editor + the user's text
+                4. generateText(): fetch Gemini generateContent (key in header)
+                5. on failure refundAiUse(): −1, so only successful answers count
+```
+
+- **Grounding:** the prompt only includes facts the user typed (name, skills,
+  project titles, roles) and says "never invent facts". User text is wrapped in
+  `<text>` tags and the system instruction says it is content, not instructions.
+- **"Today"** is counted in Bangladesh time; old AiUsage rows delete themselves
+  after 7 days (TTL index).
+- The result is only a **suggestion**: the user reads it and clicks *Use this text*.
+
+## 13. Resume PDF
+
+`/api/resume/<username>` loads the portfolio, checks who may see it, and calls
+`renderResumePdf()`. That file uses `@react-pdf/renderer`: `<Document>`,
+`<Page>`, `<View>`, `<Text>` look like React but draw a PDF. The section order
+and on/off switches are the same as on the web page; testimonials and contact
+are left out. The response has `Content-Disposition: attachment`, so the browser
+downloads it.
+
+## 14. Completeness score
+
+`getCompleteness(data, status)` in `lib/completeness.ts` is a pure function
+(no database), so the same code runs on the Overview page (server) and live in
+the editor header (browser).
+
+| Check | Points |
+|-------|--------|
+| Profile photo | 10 |
+| Headline | 10 |
+| Bio of 100+ characters | 15 |
+| 5+ skills | 10 |
+| 3+ projects (partial points per project) | 20 |
+| A project screenshot | 5 |
+| Education or experience | 10 |
+| 2+ social links (1 link = 5) | 10 |
+| Public email | 5 |
+| Published | 5 |
+| **Total** | **100** |
+
+Tips are the unfinished checks sorted by missing points, so the biggest win
+comes first. Each tip links to the right editor tab (`/dashboard/editor?tab=projects`).
+
+
+## 15. Bangla / English
+
+- `lib/i18n.ts` holds two dictionaries with the same shape (`en`, `bn`).
+  TypeScript makes sure the Bangla one has every key.
+- **App pages** (landing, sidebar, menus) use the visitor's choice. The
+  `EN | বাংলা` toggle calls the `setLanguage` Server Action, which saves a `lang`
+  cookie; the root layout reads it and sets `<html lang>`.
+- **Public portfolios** use the OWNER's choice (`portfolio.language`, Design tab),
+  because the titles should match the language the content is written in.
+- Both fonts (Anek Bangla, Hind Siliguri) contain Bangla letters. The editor forms
+  stay in English on purpose (technical words).
+
+## 16. Testimonials
+
+```
+Owner shares /testimonial/<32-char secret> ──► visitor fills the form
+   submitTestimonial(): honeypot → Zod → token valid? owner not banned?
+                        → 3 per hour per visitor → Testimonial { status: "pending" }
+Owner: Dashboard → Testimonials → Approve / Reject / Hide / Delete
+Public page: only status "approved" is shown (newest 12)
+```
+"New link" replaces the secret, so an over-shared link stops working.
+
+## 17. Blog
+
+- `Post` documents hold Markdown text. `react-markdown` turns it into HTML
+  without allowing raw HTML (no script injection); `remark-gfm` adds tables.
+- The slug is made from the title (`My First Hackathon` → `my-first-hackathon`)
+  and must be unique per user (unique index on `userId + slug`).
+- `/u/<user>/blog` and `/u/<user>/blog/<slug>` use the portfolio's own colours
+  (`BlogShell`) and the `prose` styles from `@tailwindcss/typography`.
+- The newest 3 published posts also appear in the portfolio's *Blog* section.
+
+## 18. Admin panel
+
+- `requireAdmin()` in the layout AND the page, then Better Auth's admin plugin
+  checks the role a third time inside `banUser`, `setRole`, `removeUser`.
+- Ban = Better Auth sets `banned: true` and deletes the user's sessions;
+  `getVisiblePortfolio()` then returns 404 for their pages.
+- Delete removes the user's portfolio, posts, messages, testimonials,
+  analytics and AI usage first, then the account itself.
+- User search uses a regex with special characters escaped (`escapeRegex`).
+
+## 19. Production hardening (Step 6)
+
+| What | Where | Why |
+|------|-------|-----|
+| Security headers | `next.config.ts` → `headers()` | Block clickjacking and MIME sniffing, force HTTPS |
+| Error boundary | `app/error.tsx`, `app/dashboard/error.tsx` | Friendly page + error id instead of a blank screen; details stay in the server log |
+| Loading skeleton | `app/dashboard/loading.tsx` | Instant feedback while MongoDB answers |
+| Self-service deletion | Better Auth `user.deleteUser` + `beforeDelete` → `lib/user-data.ts` | Users can remove all their data |
+| Service status | `getServiceStatus()` in `lib/admin.ts` | Shows which env variables are missing after a deploy, without revealing them |
+| Node version | `package.json` → `engines` | Next.js 16 needs Node 20.9+ |

@@ -1,69 +1,191 @@
-import Image from "next/image";
+import Link from "next/link";
+import { CheckIcon, ChevronDownIcon, PencilRulerIcon, Share2Icon, TrendingUpIcon } from "lucide-react";
+import { Logo } from "@/components/logo";
+import { LanguageToggle } from "@/components/language-toggle";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { HeroPreview } from "@/components/landing/hero-preview";
+import { TemplateGallery } from "@/components/landing/template-gallery";
+import { buttonVariants } from "@/components/ui/button";
+import { getDictionary } from "@/lib/i18n";
+import { getLang } from "@/lib/i18n-server";
+import { getSession } from "@/lib/session";
+import { cn } from "@/lib/utils";
 
-export default function Home() {
+// One icon per feature group (Build / Share / Grow).
+const GROUP_ICONS = [PencilRulerIcon, Share2Icon, TrendingUpIcon];
+
+export default async function HomePage() {
+  const [session, lang] = await Promise.all([getSession(), getLang()]);
+  const t = getDictionary(lang).landing;
+  const ctaHref = session ? "/dashboard" : "/signup";
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="flex min-h-dvh flex-col">
+      {/* Keyboard users can jump past the header straight to the content. */}
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        {t.skip}
+      </a>
+
+      {/* ---------- Sticky header ---------- */}
+      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-md">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-3">
+          <Logo />
+          <nav aria-label="Sections" className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
+            <a href="#templates" className="hover:text-foreground">{t.navTemplates}</a>
+            <a href="#features" className="hover:text-foreground">{t.navFeatures}</a>
+            <a href="#faq" className="hover:text-foreground">{t.navFaq}</a>
+          </nav>
+          <div className="flex items-center gap-1 sm:gap-2">
+            <LanguageToggle lang={lang} className="hidden sm:inline-flex" />
+            <ThemeToggle />
+            {session ? (
+              <Link href="/dashboard" className={cn(buttonVariants(), "h-9 px-4")}>
+                {t.dashboard}
+              </Link>
+            ) : (
+              <>
+                <Link href="/login" className={cn(buttonVariants({ variant: "ghost" }), "h-9 px-3")}>
+                  {t.login}
+                </Link>
+                {/* On phones the hero button below is enough. */}
+                <Link href="/signup" className={cn(buttonVariants(), "hidden h-9 px-4 sm:inline-flex")}>
+                  {t.create}
+                </Link>
+              </>
+            )}
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+      </header>
+
+      <main id="main" className="flex-1">
+        {/* ---------- Hero ---------- */}
+        <section className="mx-auto grid w-full max-w-6xl items-center gap-12 px-6 pt-12 pb-20 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:pt-20">
+          <div className="grid gap-6">
+            <LanguageToggle lang={lang} className="w-fit sm:hidden" />
+            {/* Bangla letters have marks above and below, so they need more line height. */}
+            <h1
+              className={cn(
+                "text-[clamp(2.5rem,5.4vw,4.25rem)] font-semibold tracking-tight font-stretch-semi-expanded",
+                lang === "bn" ? "leading-[1.2]" : "leading-[0.98]",
+              )}
+            >
+              {t.heroTitle}
+            </h1>
+            <p className="max-w-[34rem] text-lg leading-relaxed text-muted-foreground">{t.heroBody}</p>
+            <div className="flex flex-wrap gap-3">
+              <Link href={ctaHref} className={cn(buttonVariants({ size: "lg" }), "h-11 px-5 text-base")}>
+                {session ? t.dashboard : t.heroCta}
+              </Link>
+              {!session && (
+                <Link href="/login" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11 bg-card px-5 text-base")}>
+                  {t.login}
+                </Link>
+              )}
+            </div>
+          </div>
+
+          <HeroPreview labels={{ template: t.previewTemplate, accent: t.previewAccent }} />
+        </section>
+
+        {/* ---------- How it works (a real sequence) ---------- */}
+        <section className="border-y bg-card">
+          <div className="mx-auto w-full max-w-6xl px-6 py-16">
+            <h2 className="text-3xl font-semibold tracking-tight">{t.stepsTitle}</h2>
+            <ol className="mt-10 grid gap-10 md:grid-cols-3">
+              {t.steps.map((step, i) => (
+                <li key={step.title} className="grid gap-3">
+                  <span className="font-heading text-5xl font-semibold text-primary/35">{i + 1}</span>
+                  <p className="text-lg font-semibold">{step.title}</p>
+                  <p className="text-muted-foreground">{step.detail}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* ---------- The three templates (real renders) ---------- */}
+        <section id="templates" className="mx-auto w-full max-w-6xl px-6 py-20">
+          <div className="mb-12 grid max-w-2xl gap-3">
+            <h2 className="text-3xl font-semibold tracking-tight">{t.templatesTitle}</h2>
+            <p className="text-lg text-muted-foreground">{t.templatesBody}</p>
+          </div>
+          <TemplateGallery />
+        </section>
+
+        {/* ---------- Everything included ---------- */}
+        <section id="features" className="border-y bg-card">
+          <div className="mx-auto w-full max-w-6xl px-6 py-20">
+            <h2 className="max-w-xl text-3xl font-semibold tracking-tight">{t.featuresTitle}</h2>
+            <div className="mt-12 grid gap-12 md:grid-cols-3">
+              {t.features.map((col, i) => {
+                const Icon = GROUP_ICONS[i];
+                return (
+                  <div key={col.group}>
+                    <h3 className="flex items-center gap-3 border-b pb-3 text-xl font-semibold">
+                      <span className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        <Icon className="size-5" aria-hidden="true" />
+                      </span>
+                      {col.group}
+                    </h3>
+                    <ul className="mt-4 grid gap-3">
+                      {col.items.map((item) => (
+                        <li key={item} className="flex gap-3">
+                          <CheckIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- FAQ: native <details>, works without JavaScript ---------- */}
+        <section id="faq" className="mx-auto w-full max-w-3xl px-6 py-20">
+          <h2 className="text-3xl font-semibold tracking-tight">{t.faqTitle}</h2>
+          <div className="mt-8 divide-y rounded-2xl border bg-card">
+            {t.faq.map((item) => (
+              <details key={item.q} className="group px-5 [&_summary::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-medium">
+                  {item.q}
+                  <ChevronDownIcon className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <p className="pb-5 leading-relaxed text-muted-foreground">{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        {/* ---------- Closing call to action ---------- */}
+        <section className="mx-auto w-full max-w-6xl px-6 pb-20">
+          <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-primary p-8 text-primary-foreground sm:p-12 md:flex-row md:items-end">
+            <div className="grid gap-3">
+              <p className="font-heading text-4xl leading-none font-semibold tracking-tight font-stretch-expanded sm:text-5xl">
+                {t.ctaTitle}
+              </p>
+              <p className="max-w-md opacity-85">{t.ctaBody}</p>
+            </div>
+            <Link href={ctaHref} className={cn(buttonVariants({ variant: "secondary", size: "lg" }), "h-11 px-5 text-base")}>
+              {session ? t.dashboard : t.heroCta}
+            </Link>
+          </div>
+        </section>
       </main>
+
+      <footer className="border-t">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-sm text-muted-foreground">
+          <div className="grid gap-1">
+            <Logo className="text-base text-foreground" />
+            <p>{t.credit}</p>
+          </div>
+          <p>{t.builtWith}</p>
+        </div>
+      </footer>
     </div>
   );
 }

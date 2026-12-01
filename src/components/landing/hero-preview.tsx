@@ -1,0 +1,194 @@
+"use client";
+
+import { useState } from "react";
+import { ArrowUpRightIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+/**
+ * The interactive hero: a tiny portfolio that changes template and accent
+ * colour when you click. It shows the product instead of describing it.
+ */
+
+const TEMPLATES = [
+  { id: "minimal", label: "Minimal" },
+  { id: "modern", label: "Modern" },
+  { id: "creative", label: "Creative" },
+] as const;
+
+type TemplateId = (typeof TEMPLATES)[number]["id"];
+
+// Dark enough that white text on top stays readable.
+const ACCENTS = [
+  { name: "Moss", value: "#1E5A44" },
+  { name: "Indigo", value: "#4338CA" },
+  { name: "Red", value: "#C8363B" },
+  { name: "Teal", value: "#0E7C7B" },
+  { name: "Plum", value: "#7E3AF2" },
+  { name: "Amber", value: "#B45309" },
+];
+
+const SAMPLE = {
+  name: "Rahmat Ali",
+  initials: "RA",
+  place: "University of South Asia, Dhaka",
+  headline: "CSE student building fast, friendly web apps.",
+  skills: ["React", "Next.js", "MongoDB", "Tailwind"],
+  projects: [
+    { title: "Portfolio Builder", detail: "Final-year project, this very app" },
+    { title: "Campus Bus Tracker", detail: "Live bus locations for students" },
+    { title: "Pocket Budget", detail: "Expense app with Bangla support" },
+  ],
+};
+
+export function HeroPreview({ labels }: { labels: { template: string; accent: string } }) {
+  const [template, setTemplate] = useState<TemplateId>("minimal");
+  const [accent, setAccent] = useState(ACCENTS[0].value);
+
+  return (
+    <div className="grid gap-4">
+      {/* Browser-like frame */}
+      <div
+        className="overflow-hidden rounded-2xl border bg-card shadow-[0_40px_80px_-40px_rgb(16_36_29/0.45)]"
+        style={{ "--pc": accent } as React.CSSProperties}
+      >
+        <div className="flex items-center gap-2 border-b bg-muted/60 px-4 py-2.5">
+          <span className="size-2.5 rounded-full bg-foreground/15" />
+          <span className="size-2.5 rounded-full bg-foreground/15" />
+          <span className="size-2.5 rounded-full bg-foreground/15" />
+          <span className="ml-3 flex items-center gap-1.5 rounded-md bg-background px-2.5 py-0.5 text-xs text-muted-foreground">
+            <span className="size-1.5 rounded-full bg-signal" aria-hidden="true" />
+            /u/rahmat-ali
+          </span>
+        </div>
+
+        {/* `key` re-mounts the preview so the fade runs on every switch */}
+        <div key={template} className="h-[23rem] overflow-hidden duration-300 animate-in fade-in sm:h-[25rem]">
+          {template === "minimal" && <MinimalPreview />}
+          {template === "modern" && <ModernPreview />}
+          {template === "creative" && <CreativePreview />}
+        </div>
+      </div>
+
+      {/* Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div role="radiogroup" aria-label={labels.template} className="inline-flex rounded-lg border bg-card p-1">
+          {TEMPLATES.map((t) => (
+            <button
+              key={t.id}
+              role="radio"
+              aria-checked={template === t.id}
+              onClick={() => setTemplate(t.id)}
+              className={cn(
+                "rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+                template === t.id && "bg-primary text-primary-foreground hover:text-primary-foreground",
+              )}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        <div role="radiogroup" aria-label={labels.accent} className="flex items-center gap-2">
+          {ACCENTS.map((a) => (
+            <button
+              key={a.value}
+              role="radio"
+              aria-checked={accent === a.value}
+              aria-label={a.name}
+              title={a.name}
+              onClick={() => setAccent(a.value)}
+              className={cn(
+                "size-7 rounded-full ring-offset-2 ring-offset-background transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                accent === a.value && "ring-2 ring-foreground",
+              )}
+              style={{ backgroundColor: a.value }}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- The three mini templates ---------------- */
+
+function MinimalPreview() {
+  return (
+    <div className="p-6 sm:p-8">
+      <div className="flex items-center gap-3">
+        <span className="flex size-11 items-center justify-center rounded-full bg-(--pc) text-sm font-semibold text-white">
+          {SAMPLE.initials}
+        </span>
+        <div className="leading-tight">
+          <p className="font-semibold">{SAMPLE.name}</p>
+          <p className="text-xs text-muted-foreground">{SAMPLE.place}</p>
+        </div>
+      </div>
+      <p className="mt-6 max-w-sm font-heading text-2xl leading-tight font-medium sm:text-3xl">{SAMPLE.headline}</p>
+      <div className="mt-4 flex flex-wrap gap-1.5">
+        {SAMPLE.skills.map((s) => (
+          <span key={s} className="rounded-full border border-(--pc)/30 px-2.5 py-0.5 text-xs text-(--pc) dark:text-foreground">
+            {s}
+          </span>
+        ))}
+      </div>
+      <ul className="mt-6 divide-y border-y">
+        {SAMPLE.projects.map((p) => (
+          <li key={p.title} className="flex items-center justify-between gap-4 py-2.5">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium">{p.title}</p>
+              <p className="truncate text-xs text-muted-foreground">{p.detail}</p>
+            </div>
+            <ArrowUpRightIcon className="size-4 shrink-0 text-(--pc) dark:text-foreground" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function ModernPreview() {
+  return (
+    <div>
+      <div className="h-24 bg-(--pc)" />
+      <div className="-mt-9 px-6 sm:px-8">
+        <span className="flex size-[4.5rem] items-center justify-center rounded-2xl bg-card font-heading text-xl font-semibold text-(--pc) ring-4 ring-card dark:text-foreground">
+          <span className="flex size-full items-center justify-center rounded-2xl bg-(--pc)/12">{SAMPLE.initials}</span>
+        </span>
+        <p className="mt-3 font-heading text-xl font-semibold">{SAMPLE.name}</p>
+        <p className="text-sm text-muted-foreground">{SAMPLE.headline}</p>
+      </div>
+      <div className="grid grid-cols-2 gap-3 p-6 sm:px-8">
+        {SAMPLE.projects.slice(0, 2).map((p, i) => (
+          <div key={p.title} className="overflow-hidden rounded-xl border">
+            <div className={cn("h-16 bg-(--pc)", i === 0 ? "opacity-90" : "opacity-40")} />
+            <div className="p-3">
+              <p className="truncate text-sm font-medium">{p.title}</p>
+              <p className="truncate text-xs text-muted-foreground">{p.detail}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function CreativePreview() {
+  return (
+    <div className="h-full bg-[#101614] p-6 text-white sm:p-8">
+      <p className="font-heading text-5xl leading-[0.85] font-bold tracking-tight font-stretch-expanded sm:text-6xl">
+        Rahmat
+        <br />
+        Ali
+      </p>
+      <span className="mt-4 inline-block rounded-sm bg-(--pc) px-2 py-0.5 text-xs font-medium">Open to internships</span>
+      <div className="mt-6 grid grid-cols-3 gap-2">
+        <div className="col-span-2 row-span-2 flex items-end rounded-lg bg-(--pc) p-3 text-sm font-medium">
+          {SAMPLE.projects[0].title}
+        </div>
+        <div className="flex h-20 items-end rounded-lg bg-white/10 p-2 text-xs">{SAMPLE.projects[1].title}</div>
+        <div className="flex h-20 items-end rounded-lg bg-white/10 p-2 text-xs">{SAMPLE.projects[2].title}</div>
+      </div>
+    </div>
+  );
+}

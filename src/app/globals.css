@@ -1,26 +1,183 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+/* Nice default styles for Markdown blog posts (the `prose` class). */
+@plugin "@tailwindcss/typography";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* `dark:` classes work when <html class="dark"> (set by next-themes). */
+@custom-variant dark (&:is(.dark *));
 
+/*
+ * Design tokens
+ * -------------
+ * Palette: deep "moss" green ink on a cool green-white paper, with one
+ * bright "signal" red used sparingly (live dots, highlights).
+ * Fonts: Anek Bangla for headings, Hind Siliguri for text.
+ * Both fonts include Bangla letters, so the Bangla toggle looks right.
+ */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-signal: var(--signal);
+  /* Public portfolio colours (set per portfolio, see lib/portfolio-theme.ts) */
+  --color-pf-bg: var(--pf-bg);
+  --color-pf-fg: var(--pf-fg);
+  --color-pf-muted: var(--pf-muted);
+  --color-pf-border: var(--pf-border);
+  --color-pf-card: var(--pf-card);
+  --color-pf-accent: var(--pf-accent);
+  --color-pf-accent-text: var(--pf-accent-text);
+  --color-pf-on-accent: var(--pf-on-accent);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Light theme */
+:root {
+  --background: #f3f6f4; /* paper */
+  --foreground: #10241d; /* ink */
+  --card: #ffffff;
+  --card-foreground: #10241d;
+  --popover: #ffffff;
+  --popover-foreground: #10241d;
+  --primary: #1e5a44; /* moss */
+  --primary-foreground: #f3f6f4;
+  --secondary: #e4ece7;
+  --secondary-foreground: #10241d;
+  --muted: #e9efeb;
+  --muted-foreground: #5b6e66;
+  --accent: #e4ece7;
+  --accent-foreground: #10241d;
+  --destructive: #d93f3f;
+  --signal: #e5484d; /* the one bright colour */
+  --border: #d9e3dd; /* mist */
+  --input: #cbd8d0;
+  --ring: #1e5a44;
+  --chart-1: #1e5a44;
+  --chart-2: #3e9b74;
+  --chart-3: #8ccbae;
+  --chart-4: #e5484d;
+  --chart-5: #f2b544;
+  --radius: 0.75rem;
+  --sidebar: #eaf0ec;
+  --sidebar-foreground: #10241d;
+  --sidebar-primary: #1e5a44;
+  --sidebar-primary-foreground: #f3f6f4;
+  --sidebar-accent: #dce6e0;
+  --sidebar-accent-foreground: #10241d;
+  --sidebar-border: #d9e3dd;
+  --sidebar-ring: #1e5a44;
+}
+
+/* Dark theme */
+.dark {
+  --background: #0c1713;
+  --foreground: #e4eee9;
+  --card: #12201b;
+  --card-foreground: #e4eee9;
+  --popover: #12201b;
+  --popover-foreground: #e4eee9;
+  --primary: #6fd3a5;
+  --primary-foreground: #0c1713;
+  --secondary: #1a2c25;
+  --secondary-foreground: #e4eee9;
+  --muted: #17271f;
+  --muted-foreground: #8fa39a;
+  --accent: #1a2c25;
+  --accent-foreground: #e4eee9;
+  --destructive: #f26b6b;
+  --signal: #ff6b6f;
+  --border: #22362d;
+  --input: #2a4137;
+  --ring: #6fd3a5;
+  --chart-1: #6fd3a5;
+  --chart-2: #3e9b74;
+  --chart-3: #c3ecd8;
+  --chart-4: #ff6b6f;
+  --chart-5: #f2c66d;
+  --sidebar: #0f1d18;
+  --sidebar-foreground: #e4eee9;
+  --sidebar-primary: #6fd3a5;
+  --sidebar-primary-foreground: #0c1713;
+  --sidebar-accent: #1a2c25;
+  --sidebar-accent-foreground: #e4eee9;
+  --sidebar-border: #22362d;
+  --sidebar-ring: #6fd3a5;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    /* Anchor links and keyboard focus stop below the sticky landing header. */
+    scroll-padding-top: 5rem;
+  }
+  /* Phones and tablets: buttons get a 44px touch target (Apple / WCAG guidance). */
+  @media (pointer: coarse) {
+    [data-slot="button"] {
+      min-height: 44px;
+      min-width: 44px;
+    }
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
+    text-wrap: balance;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 25%, transparent);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Respect people who turn off animations in their OS settings. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

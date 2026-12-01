@@ -1,0 +1,79 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { toast } from "sonner";
+import { Field } from "@/components/form/field";
+import { SubmitButton } from "@/components/form/submit-button";
+import { CheckInbox } from "@/components/auth/check-inbox";
+import { SocialButtons } from "@/components/auth/social-buttons";
+import { authClient } from "@/lib/auth-client";
+import { fieldErrors, loginSchema } from "@/lib/validations";
+
+export function LoginForm({
+  providers,
+  next,
+}: {
+  providers: { google: boolean; github: boolean };
+  next: string; // page to open after login
+}) {
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(false);
+  const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
+
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const parsed = loginSchema.safeParse(Object.fromEntries(new FormData(event.currentTarget)));
+    if (!parsed.success) return setErrors(fieldErrors(parsed.error));
+    setErrors({});
+
+    setLoading(true);
+    // On success Better Auth sets the session cookie and opens `callbackURL`.
+    const { error } = await authClient.signIn.email({ ...parsed.data, callbackURL: next });
+
+    if (error) {
+      setLoading(false);
+      // 403 = email not verified yet. Better Auth has re-sent the link.
+      if (error.status === 403) return setUnverifiedEmail(parsed.data.email);
+      return toast.error(error.message ?? "Email or password is wrong.");
+    }
+  }
+
+  if (unverifiedEmail) return <CheckInbox email={unverifiedEmail} onBack={() => setUnverifiedEmail(null)} />;
+
+  return (
+    <div className="grid gap-8">
+      <div className="grid gap-2">
+        <h1 className="text-3xl font-semibold tracking-tight">Welcome back</h1>
+        <p className="text-muted-foreground">Log in to edit your portfolio and read new messages.</p>
+      </div>
+
+      <SocialButtons providers={providers} callbackURL={next} />
+
+      <form onSubmit={onSubmit} noValidate className="grid gap-5">
+        <Field label="Email" name="email" type="email" autoComplete="email" error={errors.email} />
+        <Field
+          label="Password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          error={errors.password}
+          labelAction={
+            <Link href="/forgot-password" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+              Forgot password?
+            </Link>
+          }
+        />
+        <SubmitButton loading={loading}>Log in</SubmitButton>
+      </form>
+
+      <p className="text-sm text-muted-foreground">
+        New here?{" "}
+        <Link href="/signup" className="font-medium text-primary underline-offset-4 hover:underline">
+          Create an account
+        </Link>
+      </p>
+    </div>
+  );
+}
