@@ -14,7 +14,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <ThemeToggle />
         </header>
         <main className="flex flex-1 items-center justify-center py-12">
-          <div className="w-full max-w-sm">{children}</div>
+          <div className="rise w-full max-w-sm">{children}</div>
         </main>
       </div>
 
@@ -23,14 +23,14 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           One page for your projects, skills and story. In English or বাংলা.
         </p>
 
-        <div>
-          <p className="font-heading text-[clamp(3rem,6vw,5.5rem)] leading-[0.9] font-semibold tracking-tight font-stretch-expanded">
+        <div className="rise [--delay:150ms]">
+          <p className="font-heading text-[clamp(2.25rem,4.2vw,4rem)] leading-[1.05] font-semibold tracking-tight font-stretch-expanded">
             /u/
             <br />
-            rahmat-ali
+            <span className="whitespace-nowrap">rahmat-ali</span>
           </p>
           <p className="mt-6 max-w-sm leading-relaxed opacity-80">
-            Rahmat Ali&apos;s portfolio link. Yours will look the same: put it on your CV, your LinkedIn profile and your
+            <span className="whitespace-nowrap">Rahmat Ali&apos;s</span> portfolio link. Yours will look the same: put it on your CV, your LinkedIn profile and your
             GitHub README.
           </p>
           {/* Example profile card */}

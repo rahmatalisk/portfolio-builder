@@ -6,6 +6,7 @@
  * every element with several children needs `display: "flex"`.
  */
 import { ImageResponse } from "next/og";
+import { LONGEST_ONE_LINE, nameWidthUnits } from "@/lib/name-fit";
 import { findPortfolioByUsername, isPortfolioPublic } from "@/lib/portfolio";
 import { textColorOn } from "@/lib/portfolio-theme";
 import { findUserById } from "@/lib/users";
@@ -51,7 +52,18 @@ export default async function Image({ params }: { params: Promise<{ username: st
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-          <div style={{ fontSize: 92, fontWeight: 700, lineHeight: 1, letterSpacing: -3 }}>{name}</div>
+          <div
+            style={{
+              // One line: a longer name gets a smaller size (the space is 1028px wide).
+              fontSize: Math.min(92, Math.floor(1028 / (Math.min(nameWidthUnits(name), LONGEST_ONE_LINE) * 0.62))),
+              whiteSpace: nameWidthUnits(name) <= LONGEST_ONE_LINE ? "nowrap" : "normal",
+              fontWeight: 700,
+              lineHeight: 1.1,
+              letterSpacing: -3,
+            }}
+          >
+            {name}
+          </div>
           <div style={{ fontSize: 40, color: "#5d6865", lineHeight: 1.25 }}>{headline}</div>
         </div>
 

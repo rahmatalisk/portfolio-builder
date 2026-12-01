@@ -20,11 +20,11 @@ const SCALE = THUMB_WIDTH / FULL_WIDTH; // 0.3125
 export function TemplateGallery() {
   return (
     <ul className="grid grid-cols-[repeat(auto-fit,320px)] justify-center gap-8">
-      {CARDS.map(({ template, theme, accent }) => (
-        <li key={template} className="grid gap-4">
+      {CARDS.map(({ template, theme, accent }, i) => (
+        <li key={template} className="reveal group grid gap-4" style={{ "--order": i } as React.CSSProperties}>
           {/* `inert` + aria-hidden: the mini page is only a picture, not clickable. */}
           <div
-            className="relative h-[240px] w-[320px] overflow-hidden rounded-2xl border bg-card shadow-[0_24px_48px_-32px_rgb(16_36_29/0.5)]"
+            className="relative h-[240px] w-[320px] overflow-hidden rounded-2xl border bg-card shadow-[0_24px_48px_-32px_rgb(16_36_29/0.5)] transition-all duration-300 group-hover:-translate-y-2 group-hover:border-primary/50 group-hover:shadow-[0_32px_56px_-28px_rgb(16_36_29/0.65)]"
             aria-hidden="true"
             inert
           >
@@ -37,7 +37,7 @@ export function TemplateGallery() {
             </div>
           </div>
           <div>
-            <p className="font-heading text-xl font-semibold">{TEMPLATE_INFO[template].name}</p>
+            <p className="font-heading text-lg font-semibold">{TEMPLATE_INFO[template].name}</p>
             <p className="text-sm text-muted-foreground">{TEMPLATE_INFO[template].description}</p>
           </div>
         </li>

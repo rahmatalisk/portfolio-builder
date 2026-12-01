@@ -2,6 +2,7 @@
  * Template 1: Minimal – one calm column, small accent-coloured headings.
  */
 import { MapPinIcon } from "lucide-react";
+import { PersonName } from "@/components/person-name";
 
 import { PortfolioAvatar, SectionBody, SocialLinks, templateText, visibleSections, type TemplateProps } from "./shared";
 
@@ -14,7 +15,7 @@ export function MinimalTemplate(props: TemplateProps) {
       <header className="grid gap-5">
         <PortfolioAvatar src={profile.avatarUrl} name={profile.name} className="size-20 rounded-full" />
         <div>
-          <h1 className="text-4xl font-semibold tracking-tight @2xl:text-5xl">{profile.name}</h1>
+          <PersonName name={profile.name} max={2.5} base={1.25} grow={4} className="leading-tight font-semibold tracking-tight" />
           {profile.headline && <p className="mt-2 text-lg text-pf-muted">{profile.headline}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-pf-muted">

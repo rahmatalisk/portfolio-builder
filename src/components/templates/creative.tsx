@@ -1,15 +1,13 @@
 /**
- * Template 3: Creative – huge wide name, full-width section rows, project tiles.
+ * Template 3: Creative – big wide name, full-width section rows, project tiles.
  */
 
+import { PersonName } from "@/components/person-name";
 import { PortfolioAvatar, SectionBody, SocialLinks, templateText, visibleSections, type TemplateProps } from "./shared";
 
 export function CreativeTemplate(props: TemplateProps) {
   const { profile, socials } = props.data;
   const t = templateText(props.data);
-
-  // "Md Rahmat Ali" → "Md" on line 1, "Rahmat Ali" on line 2.
-  const [firstName, ...rest] = profile.name.split(" ");
 
   return (
     <div>
@@ -19,16 +17,9 @@ export function CreativeTemplate(props: TemplateProps) {
           <SocialLinks socials={socials} />
         </div>
 
-        {/* 13cqw = 13% of the template width, so the name always fits. */}
-        <h1 className="mt-10 text-[clamp(3rem,13cqw,9.5rem)] leading-[0.85] font-bold tracking-tight break-words font-stretch-expanded">
-          {firstName}
-          {rest.length > 0 && (
-            <>
-              <br />
-              {rest.join(" ")}
-            </>
-          )}
-        </h1>
+        <div className="mt-10">
+          <PersonName name={profile.name} wide max={6} base={1} grow={10} className="leading-[1.1] font-bold tracking-tight font-stretch-expanded" />
+        </div>
 
         <div className="mt-10 flex flex-wrap items-center gap-5">
           <PortfolioAvatar src={profile.avatarUrl} name={profile.name} className="size-16 rounded-full" />

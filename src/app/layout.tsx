@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Anek_Bangla, Hind_Siliguri } from "next/font/google";
+import { RouteProgress } from "@/components/route-progress";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -48,6 +50,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang={lang} suppressHydrationWarning className={`${display.variable} ${body.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <ThemeProvider>
+          {/* The loading bar shown while moving between pages. */}
+          <Suspense>
+            <RouteProgress />
+          </Suspense>
           <TooltipProvider>{children}</TooltipProvider>
           <Toaster richColors position="top-center" />
         </ThemeProvider>

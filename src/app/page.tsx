@@ -5,6 +5,7 @@ import { LanguageToggle } from "@/components/language-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { HeroPreview } from "@/components/landing/hero-preview";
 import { TemplateGallery } from "@/components/landing/template-gallery";
+import { Splash } from "@/components/landing/splash";
 import { buttonVariants } from "@/components/ui/button";
 import { getDictionary } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
@@ -22,6 +23,8 @@ export default async function HomePage() {
 
   return (
     <div className="flex min-h-dvh flex-col">
+      <Splash />
+
       {/* Keyboard users can jump past the header straight to the content. */}
       <a
         href="#main"
@@ -34,11 +37,11 @@ export default async function HomePage() {
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-3">
           <Logo />
-          <nav aria-label="Sections" className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
-            <a href="#templates" className="hover:text-foreground">{t.navTemplates}</a>
-            <a href="#features" className="hover:text-foreground">{t.navFeatures}</a>
-            <a href="#faq" className="hover:text-foreground">{t.navFaq}</a>
-            <a href="#team" className="hover:text-foreground">{t.navTeam}</a>
+          <nav aria-label="Sections" className="hidden items-center gap-6 text-sm text-muted-foreground lg:flex">
+            <a href="#templates" className="nav-link hover:text-foreground">{t.navTemplates}</a>
+            <a href="#features" className="nav-link hover:text-foreground">{t.navFeatures}</a>
+            <a href="#faq" className="nav-link hover:text-foreground">{t.navFaq}</a>
+            <a href="#team" className="nav-link hover:text-foreground">{t.navTeam}</a>
           </nav>
           <div className="flex items-center gap-1 sm:gap-2">
             <LanguageToggle lang={lang} className="hidden sm:inline-flex" />
@@ -64,43 +67,48 @@ export default async function HomePage() {
 
       <main id="main" className="flex-1">
         {/* ---------- Hero ---------- */}
-        <section className="mx-auto grid w-full max-w-6xl items-center gap-12 px-6 pt-12 pb-20 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:pt-20">
-          <div className="grid gap-6">
-            <LanguageToggle lang={lang} className="w-fit sm:hidden" />
+        <section className="mx-auto grid w-full max-w-6xl items-center gap-10 px-6 pt-8 pb-14 sm:gap-12 sm:pt-12 sm:pb-20 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:pt-20">
+          <div className="grid gap-4 sm:gap-6">
+            <LanguageToggle lang={lang} className="rise w-fit [--delay:650ms] sm:hidden" />
             {/* Bangla letters have marks above and below, so they need more line height. */}
             <h1
               className={cn(
-                "text-[clamp(2.5rem,5.4vw,4.25rem)] font-semibold tracking-tight font-stretch-semi-expanded",
-                lang === "bn" ? "leading-[1.2]" : "leading-[0.98]",
+                "rise font-semibold tracking-tight text-balance font-stretch-semi-expanded [--delay:720ms]",
+                // Bangla letters look bigger, so they get a slightly smaller size.
+                lang === "bn"
+                  ? "text-[clamp(1.625rem,1.8vw+1.2rem,2.625rem)] leading-[1.3]"
+                  : "text-[clamp(1.75rem,2.1vw+1.3rem,3rem)] leading-[1.1]",
               )}
             >
               {t.heroTitle}
             </h1>
-            <p className="max-w-[34rem] text-lg leading-relaxed text-muted-foreground">{t.heroBody}</p>
-            <div className="flex flex-wrap gap-3">
-              <Link href={ctaHref} className={cn(buttonVariants({ size: "lg" }), "h-11 px-5 text-base")}>
+            <p className="rise max-w-[34rem] text-base leading-relaxed text-muted-foreground [--delay:820ms] sm:text-lg">{t.heroBody}</p>
+            <div className="rise flex flex-wrap gap-3 [--delay:920ms]">
+              <Link href={ctaHref} className={cn(buttonVariants({ size: "lg" }), "h-10 px-4 text-sm sm:h-11 sm:px-5 sm:text-base")}>
                 {session ? t.dashboard : t.heroCta}
               </Link>
               {!session && (
-                <Link href="/login" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11 bg-card px-5 text-base")}>
+                <Link href="/login" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-10 bg-card px-4 text-sm sm:h-11 sm:px-5 sm:text-base")}>
                   {t.login}
                 </Link>
               )}
             </div>
           </div>
 
-          <HeroPreview labels={{ template: t.previewTemplate, accent: t.previewAccent }} />
+          <div className="rise min-w-0 [--delay:850ms]">
+            <HeroPreview labels={{ template: t.previewTemplate, accent: t.previewAccent }} />
+          </div>
         </section>
 
         {/* ---------- How it works (a real sequence) ---------- */}
         <section className="border-y bg-card">
           <div className="mx-auto w-full max-w-6xl px-6 py-16">
-            <h2 className="text-3xl font-semibold tracking-tight">{t.stepsTitle}</h2>
+            <h2 className="reveal text-2xl font-semibold tracking-tight sm:text-[1.75rem]">{t.stepsTitle}</h2>
             <ol className="mt-10 grid gap-10 md:grid-cols-3">
               {t.steps.map((step, i) => (
-                <li key={step.title} className="grid gap-3">
-                  <span className="font-heading text-5xl font-semibold text-primary/35">{i + 1}</span>
-                  <p className="text-lg font-semibold">{step.title}</p>
+                <li key={step.title} className="reveal grid gap-3" style={{ "--order": i } as React.CSSProperties}>
+                  <span className="font-heading text-4xl font-semibold text-primary/35">{i + 1}</span>
+                  <p className="text-base font-semibold sm:text-lg">{step.title}</p>
                   <p className="text-muted-foreground">{step.detail}</p>
                 </li>
               ))}
@@ -110,9 +118,9 @@ export default async function HomePage() {
 
         {/* ---------- The three templates (real renders) ---------- */}
         <section id="templates" className="mx-auto w-full max-w-6xl px-6 py-20">
-          <div className="mb-12 grid max-w-2xl gap-3">
-            <h2 className="text-3xl font-semibold tracking-tight">{t.templatesTitle}</h2>
-            <p className="text-lg text-muted-foreground">{t.templatesBody}</p>
+          <div className="reveal mb-12 grid max-w-2xl gap-3">
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-[1.75rem]">{t.templatesTitle}</h2>
+            <p className="text-base text-muted-foreground sm:text-lg">{t.templatesBody}</p>
           </div>
           <TemplateGallery />
         </section>
@@ -120,13 +128,13 @@ export default async function HomePage() {
         {/* ---------- Everything included ---------- */}
         <section id="features" className="border-y bg-card">
           <div className="mx-auto w-full max-w-6xl px-6 py-20">
-            <h2 className="max-w-xl text-3xl font-semibold tracking-tight">{t.featuresTitle}</h2>
+            <h2 className="reveal max-w-xl text-2xl font-semibold tracking-tight sm:text-[1.75rem]">{t.featuresTitle}</h2>
             <div className="mt-12 grid gap-12 md:grid-cols-3">
               {t.features.map((col, i) => {
                 const Icon = GROUP_ICONS[i];
                 return (
-                  <div key={col.group}>
-                    <h3 className="flex items-center gap-3 border-b pb-3 text-xl font-semibold">
+                  <div key={col.group} className="reveal" style={{ "--order": i } as React.CSSProperties}>
+                    <h3 className="flex items-center gap-3 border-b pb-3 text-lg font-semibold">
                       <span className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
                         <Icon className="size-5" aria-hidden="true" />
                       </span>
@@ -149,15 +157,15 @@ export default async function HomePage() {
 
         {/* ---------- FAQ: native <details>, works without JavaScript ---------- */}
         <section id="faq" className="mx-auto w-full max-w-3xl px-6 py-20">
-          <h2 className="text-3xl font-semibold tracking-tight">{t.faqTitle}</h2>
-          <div className="mt-8 divide-y rounded-2xl border bg-card">
+          <h2 className="reveal text-2xl font-semibold tracking-tight sm:text-[1.75rem]">{t.faqTitle}</h2>
+          <div className="reveal mt-8 divide-y rounded-2xl border bg-card">
             {t.faq.map((item) => (
               <details key={item.q} className="group px-5 [&_summary::-webkit-details-marker]:hidden">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-medium">
                   {item.q}
                   <ChevronDownIcon className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
                 </summary>
-                <p className="pb-5 leading-relaxed text-muted-foreground">{item.a}</p>
+                <p className="pb-5 leading-relaxed text-muted-foreground duration-300 animate-in fade-in slide-in-from-top-2">{item.a}</p>
               </details>
             ))}
           </div>
@@ -165,13 +173,17 @@ export default async function HomePage() {
 
         {/* ---------- The team behind the project ---------- */}
         <section id="team" className="mx-auto w-full max-w-6xl px-6 pb-20">
-          <div className="mb-8 grid max-w-2xl gap-3">
-            <h2 className="text-3xl font-semibold tracking-tight">{t.teamTitle}</h2>
-            <p className="text-lg text-muted-foreground">{t.teamBody}</p>
+          <div className="reveal mb-8 grid max-w-2xl gap-3">
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-[1.75rem]">{t.teamTitle}</h2>
+            <p className="text-base text-muted-foreground sm:text-lg">{t.teamBody}</p>
           </div>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {TEAM.map((member) => (
-              <li key={member.name} className="flex items-center gap-3 rounded-2xl border bg-card p-4">
+            {TEAM.map((member, i) => (
+              <li
+                key={member.name}
+                className="reveal flex items-center gap-3 rounded-2xl border bg-card p-4 transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg"
+                style={{ "--order": i % 4 } as React.CSSProperties}
+              >
                 <span
                   className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 font-heading font-semibold text-primary"
                   aria-hidden="true"
@@ -188,14 +200,14 @@ export default async function HomePage() {
 
         {/* ---------- Closing call to action ---------- */}
         <section className="mx-auto w-full max-w-6xl px-6 pb-20">
-          <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-primary p-8 text-primary-foreground sm:p-12 md:flex-row md:items-end">
+          <div className="reveal flex flex-col items-start justify-between gap-6 rounded-3xl bg-primary p-8 text-primary-foreground sm:p-12 md:flex-row md:items-end">
             <div className="grid gap-3">
-              <p className="font-heading text-4xl leading-none font-semibold tracking-tight font-stretch-expanded sm:text-5xl">
+              <p className="font-heading text-2xl leading-tight font-semibold tracking-tight font-stretch-expanded sm:text-3xl md:text-4xl">
                 {t.ctaTitle}
               </p>
               <p className="max-w-md opacity-85">{t.ctaBody}</p>
             </div>
-            <Link href={ctaHref} className={cn(buttonVariants({ variant: "secondary", size: "lg" }), "h-11 px-5 text-base")}>
+            <Link href={ctaHref} className={cn(buttonVariants({ variant: "secondary", size: "lg" }), "h-10 px-4 text-sm sm:h-11 sm:px-5 sm:text-base")}>
               {session ? t.dashboard : t.heroCta}
             </Link>
           </div>

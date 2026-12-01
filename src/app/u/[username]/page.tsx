@@ -106,7 +106,8 @@ export default async function PublicPortfolioPage({ params }: PageProps<"/u/[use
         posts={posts}
         username={isPublic ? portfolio.username : undefined}
         showFooter
-        className="flex-1"
+        // "pf-motion": sections slide in while scrolling (globals.css).
+        className="pf-motion flex-1"
       />
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ArrowUpRightIcon } from "lucide-react";
+import { PersonName } from "@/components/person-name";
 import { cn } from "@/lib/utils";
 
 /**
@@ -48,7 +49,7 @@ export function HeroPreview({ labels }: { labels: { template: string; accent: st
     <div className="grid gap-4">
       {/* Browser-like frame */}
       <div
-        className="overflow-hidden rounded-2xl border bg-card shadow-[0_40px_80px_-40px_rgb(16_36_29/0.45)]"
+        className="float overflow-hidden rounded-2xl border bg-card shadow-[0_40px_80px_-40px_rgb(16_36_29/0.45)]"
         style={{ "--pc": accent } as React.CSSProperties}
       >
         <div className="flex items-center gap-2 border-b bg-muted/60 px-4 py-2.5">
@@ -62,7 +63,7 @@ export function HeroPreview({ labels }: { labels: { template: string; accent: st
         </div>
 
         {/* `key` re-mounts the preview so the fade runs on every switch */}
-        <div key={template} className="h-[23rem] overflow-hidden duration-300 animate-in fade-in sm:h-[25rem]">
+        <div key={template} className="h-[23rem] overflow-hidden duration-500 animate-in fade-in slide-in-from-bottom-3 sm:h-[25rem]">
           {template === "minimal" && <MinimalPreview />}
           {template === "modern" && <ModernPreview />}
           {template === "creative" && <CreativePreview />}
@@ -124,7 +125,7 @@ function MinimalPreview() {
           <p className="text-xs text-muted-foreground">{SAMPLE.place}</p>
         </div>
       </div>
-      <p className="mt-6 max-w-sm font-heading text-2xl leading-tight font-medium sm:text-3xl">{SAMPLE.headline}</p>
+      <p className="mt-6 max-w-sm font-heading text-xl leading-tight font-medium sm:text-2xl">{SAMPLE.headline}</p>
       <div className="mt-4 flex flex-wrap gap-1.5">
         {SAMPLE.skills.map((s) => (
           <span key={s} className="rounded-full border border-(--pc)/30 px-2.5 py-0.5 text-xs text-(--pc) dark:text-foreground">
@@ -175,19 +176,16 @@ function ModernPreview() {
 
 function CreativePreview() {
   return (
-    <div className="h-full bg-[#101614] p-6 text-white sm:p-8">
-      <p className="font-heading text-5xl leading-[0.85] font-bold tracking-tight font-stretch-expanded sm:text-6xl">
-        Rahmat
-        <br />
-        Ali
-      </p>
+    <div className="flex h-full flex-col items-start bg-[#101614] p-6 text-white sm:p-8">
+      <PersonName as="p" name={SAMPLE.name} wide max={3} base={1} grow={7} className="font-heading leading-[1.1] font-bold tracking-tight font-stretch-expanded" />
       <span className="mt-4 inline-block rounded-sm bg-(--pc) px-2 py-0.5 text-xs font-medium">Open to internships</span>
-      <div className="mt-6 grid grid-cols-3 gap-2">
-        <div className="col-span-2 row-span-2 flex items-end rounded-lg bg-(--pc) p-3 text-sm font-medium">
+      {/* The project tiles fill whatever height is left. */}
+      <div className="mt-6 grid w-full flex-1 grid-cols-3 grid-rows-2 gap-2">
+        <div className="col-span-2 row-span-2 flex items-end rounded-lg bg-(--pc) p-3 text-sm font-medium transition-colors duration-500">
           {SAMPLE.projects[0].title}
         </div>
-        <div className="flex h-20 items-end rounded-lg bg-white/10 p-2 text-xs">{SAMPLE.projects[1].title}</div>
-        <div className="flex h-20 items-end rounded-lg bg-white/10 p-2 text-xs">{SAMPLE.projects[2].title}</div>
+        <div className="flex items-end rounded-lg bg-white/10 p-2 text-xs">{SAMPLE.projects[1].title}</div>
+        <div className="flex items-end rounded-lg bg-white/10 p-2 text-xs">{SAMPLE.projects[2].title}</div>
       </div>
     </div>
   );

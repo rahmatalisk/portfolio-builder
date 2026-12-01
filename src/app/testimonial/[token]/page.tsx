@@ -33,9 +33,11 @@ export default async function TestimonialPage({ params }: PageProps<"/testimonia
       <Logo />
       <main className="mx-auto grid max-w-lg gap-8 py-12">
         <header className="grid gap-2">
-          <h1 className="text-3xl font-semibold tracking-tight">Write a testimonial for {name}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            Write a testimonial for <span className="inline-block">{name}</span>
+          </h1>
           <p className="text-muted-foreground">
-            A few honest sentences about working or studying together. It is shown on {name}&apos;s portfolio only after
+            A few honest sentences about working or studying together. It is shown on <span className="inline-block">{name}&apos;s</span> portfolio only after
             they approve it.
           </p>
         </header>
