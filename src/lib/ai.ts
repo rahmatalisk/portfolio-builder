@@ -36,6 +36,8 @@ export async function generateText(system: string, prompt: string) {
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: { temperature: 0.7, maxOutputTokens: 1024 },
     }),
+    // Stop waiting after 20 seconds, so the daily use can still be refunded.
+    signal: AbortSignal.timeout(20_000),
   });
 
   const data = (await response.json()) as GeminiResponse;

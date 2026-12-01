@@ -11,6 +11,7 @@
  *
  * All auth endpoints live under /api/auth/* (see src/app/api/auth/[...all]).
  */
+import { ObjectId } from "mongodb";
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { APIError, createAuthMiddleware } from "better-auth/api";
@@ -24,11 +25,35 @@ import { passwordSchema, signUpSchema, updateNameSchema } from "./validations";
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
-/** Emails listed in ADMIN_EMAILS get the "admin" role when they sign up. */
+/**
+ * Emails listed in ADMIN_EMAILS get the "admin" role, but only after the owner
+ * of the mailbox has proved it: by signing up with Google / GitHub, or by
+ * setting a password through "Forgot password". Typing an email address into
+ * the sign-up form is not proof – anyone can type somebody else's.
+ */
 const adminEmails = (process.env.ADMIN_EMAILS ?? "")
   .split(",")
   .map((email) => email.trim().toLowerCase())
   .filter(Boolean);
+
+const isAdminEmail = (email: string) => adminEmails.includes(email.toLowerCase());
+
+/**
+ * Runs after a password reset worked. Only someone who can read the mailbox
+ * gets here, the password is now one they chose and older sessions are gone,
+ * so an admin email can safely get its role.
+ */
+async function makeAdminAfterReset(user: { id: string; email: string; emailVerified: boolean }) {
+  if (!isAdminEmail(user.email) || !ObjectId.isValid(user.id)) return;
+  const userId = new ObjectId(user.id);
+
+  // Whoever created a still unverified account may have connected their own
+  // social login to it. Remove those, so only the new password can open it.
+  if (!user.emailVerified) {
+    await authDb.collection("account").deleteMany({ userId, providerId: { $ne: "credential" } });
+  }
+  await authDb.collection("user").updateOne({ _id: userId }, { $set: { role: "admin" } });
+}
 
 /** Social login is only switched on when its keys exist in .env.local. */
 export const enabledProviders = {
@@ -56,6 +81,9 @@ export const auth = betterAuth({
     revokeSessionsOnPasswordReset: true, // log out other devices after a reset
     sendResetPassword: async ({ user, url }) => {
       await sendEmail({ to: user.email, ...resetPasswordEmail(user.name, url) });
+    },
+    onPasswordReset: async ({ user }) => {
+      await makeAdminAfterReset(user);
     },
   },
 
@@ -146,9 +174,11 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
-        // Runs before a new user is saved: give admins their role.
+        // Runs before a new user is saved. Google / GitHub users arrive with a
+        // verified email, so an admin email gets its role at once. Email +
+        // password sign-ups are not verified yet (see makeAdminAfterReset).
         before: async (user) => {
-          const isAdmin = adminEmails.includes(user.email.toLowerCase());
+          const isAdmin = user.emailVerified && isAdminEmail(user.email);
           return { data: isAdmin ? { ...user, role: "admin" } : user };
         },
         // Google / GitHub users are verified already, so welcome them now.

@@ -13,6 +13,9 @@ import { Post } from "@/models/Post";
 import { Testimonial } from "@/models/Testimonial";
 
 export async function deleteUserData(userId: string) {
+  // Safety net: anything other than a plain id could match other users' data.
+  if (typeof userId !== "string" || !userId) throw new Error("deleteUserData needs a user id");
+
   await connectDB();
   await Promise.all([
     Portfolio.deleteMany({ userId }),

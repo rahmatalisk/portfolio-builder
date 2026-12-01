@@ -24,7 +24,7 @@ export async function rateLimit(key: string, limit: number, windowSeconds: numbe
     RateLimit.findOneAndUpdate(
       { _id: id },
       { $inc: { count: 1 }, $setOnInsert: { expiresAt: new Date(windowStart + windowMs) } },
-      { upsert: true, new: true },
+      { upsert: true, returnDocument: "after" },
     );
 
   let entry;

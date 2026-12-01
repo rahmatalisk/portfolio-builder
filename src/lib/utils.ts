@@ -19,6 +19,9 @@ export function formatDateTime(date: Date | string) {
  */
 export function safeRedirect(path: unknown, fallback = "/dashboard") {
   if (typeof path !== "string") return fallback;
-  if (!path.startsWith("/") || path.startsWith("//") || path.startsWith("/\\")) return fallback;
+  if (!path.startsWith("/") || path.startsWith("//")) return fallback;
+  // Browsers silently drop tabs and new lines, and treat "\" like "/",
+  // so "/<tab>/evil.com" would become "//evil.com". Refuse those characters.
+  if (/[\u0000-\u001f\u007f\\]/.test(path)) return fallback;
   return path;
 }

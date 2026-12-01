@@ -26,8 +26,9 @@ export async function POST(request: Request) {
   const limit = await rateLimit(`upload:${session.user.id}`, 30, 60 * 60);
   if (!limit.ok) return NextResponse.json({ error: "Too many uploads. Try again in an hour." }, { status: 429 });
 
-  // 3. Check the file.
-  const file = (await request.formData()).get("file");
+  // 3. Check the file. (formData() throws if the request is not a form upload.)
+  const form = await request.formData().catch(() => null);
+  const file = form?.get("file");
   if (!(file instanceof File)) return NextResponse.json({ error: "Choose an image to upload." }, { status: 400 });
   if (!ALLOWED_TYPES.includes(file.type)) {
     return NextResponse.json({ error: "Use a JPG, PNG, WebP or GIF image." }, { status: 400 });

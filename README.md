@@ -3,8 +3,20 @@
 A full-stack web app where students and developers build a personal portfolio,
 pick a template and share it at `/u/their-name`. Built with **free services only**.
 
-**Final-year project by Rahmat Ali – BSc in Computer Science and Engineering,
-University of South Asia, Dhaka.**
+**Final-year project by Group A – University of South Asia, Dhaka.**
+
+## Team (Group A)
+
+| # | Name | Student ID |
+|---|------|------------|
+| 1 | Rahmat Ali | 261-0322-006 |
+| 2 | Md. Eleous | 261-0030-028 |
+| 3 | Md. Masfiqur Rahman | 261-0167-028 |
+| 4 | Md Al-Fahad | 261-0166-028 |
+| 5 | Md Kamruzzaman | 261-0440-028 |
+| 6 | Forkan Hossen Shanto | 261-0402-006 |
+| 7 | Mostafizur Rahman | – |
+| 8 | Rakib Hasan | 261-0212-028 |
 
 > Read [ARCHITECTURE.md](ARCHITECTURE.md) for the folder structure, database
 > models, page list and the reasons behind each choice.
@@ -233,11 +245,22 @@ public repos) and put it in `GITHUB_TOKEN`.
 
 ## Make yourself an admin
 
-Add your email to `ADMIN_EMAILS` in `.env.local` **before** you sign up.
-Several admins: `ADMIN_EMAILS=a@x.com,b@y.com`.
+1. Add your email to `ADMIN_EMAILS` in `.env.local` and restart the app.
+   Several admins: `ADMIN_EMAILS=a@x.com,b@y.com`.
+2. Prove the email is yours, in one of two ways:
+   - **Email and password:** sign up and verify the email as usual, then use
+     **Forgot password** on the login page and set a new password. Log in with it.
+     (Already signed up? Just do the Forgot password step.)
+   - **Google / GitHub:** if you have no account yet, sign up with that button.
+     The account is an admin at once.
 
-Already signed up? In MongoDB Atlas open **Browse Collections → user**, find
-your document and change `role` from `"user"` to `"admin"`. Log out and in again.
+Why the extra step? Anyone can type your email into the sign-up form. If that
+alone gave the admin role, a stranger could create the account with their own
+password and wait for you to click the verification link. Resetting the password
+replaces whatever password was there and logs out every other device.
+
+While an email stays in `ADMIN_EMAILS`, resetting its password makes that
+account an admin again, even after "remove admin" in the admin panel.
 
 ## Security in Step 1
 
@@ -374,9 +397,10 @@ the Vercel dashboard, set the two URL variables, then **Deployments → ⋯ → 
 
 ### 4. Check it
 
-1. Open your site → **Create portfolio** with the email in `ADMIN_EMAILS`.
-2. Verify the email, then open `/admin`: every **required** service in the
-   **Services** card should show a green tick.
+1. Open your site → **Create portfolio** with the email in `ADMIN_EMAILS`, then
+   follow [Make yourself an admin](#make-yourself-an-admin).
+2. Open `/admin`: every **required** service in the **Services** card should show
+   a green tick.
 3. Fill in the editor, **Publish**, and open `/u/your-name` in a private window.
 4. Paste your link into https://www.opengraph.xyz to see the share card, and
    check `https://YOUR-APP.vercel.app/sitemap.xml`.

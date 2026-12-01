@@ -82,6 +82,7 @@ portfolio-builder/
 │   │   ├── rate-limit.ts             # MongoDB based rate limiter
 │   │   ├── completeness.ts           # Portfolio score + tips
 │   │   ├── i18n.ts                   # Bangla / English dictionary
+│   │   ├── team.ts                   # Group A members (landing page, metadata)
 │   │   └── utils.ts
 │   ├── models/                       # Mongoose models (one file each)
 │   ├── actions/                      # Server Actions: portfolio, contact, messages, github, ai
@@ -376,6 +377,9 @@ Public page: only status "approved" is shown (newest 12)
 
 ## 18. Admin panel
 
+- An `ADMIN_EMAILS` address becomes admin only after the mailbox owner proves
+  it (`lib/auth.ts`): a Google / GitHub sign-up with a verified email, or a
+  password reset. The email + password sign-up form alone never gives the role.
 - `requireAdmin()` in the layout AND the page, then Better Auth's admin plugin
   checks the role a third time inside `banUser`, `setRole`, `removeUser`.
 - Ban = Better Auth sets `banned: true` and deletes the user's sessions;

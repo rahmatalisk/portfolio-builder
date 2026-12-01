@@ -9,6 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { getDictionary } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { getSession } from "@/lib/session";
+import { initials, TEAM } from "@/lib/team";
 import { cn } from "@/lib/utils";
 
 // One icon per feature group (Build / Share / Grow).
@@ -37,6 +38,7 @@ export default async function HomePage() {
             <a href="#templates" className="hover:text-foreground">{t.navTemplates}</a>
             <a href="#features" className="hover:text-foreground">{t.navFeatures}</a>
             <a href="#faq" className="hover:text-foreground">{t.navFaq}</a>
+            <a href="#team" className="hover:text-foreground">{t.navTeam}</a>
           </nav>
           <div className="flex items-center gap-1 sm:gap-2">
             <LanguageToggle lang={lang} className="hidden sm:inline-flex" />
@@ -159,6 +161,29 @@ export default async function HomePage() {
               </details>
             ))}
           </div>
+        </section>
+
+        {/* ---------- The team behind the project ---------- */}
+        <section id="team" className="mx-auto w-full max-w-6xl px-6 pb-20">
+          <div className="mb-8 grid max-w-2xl gap-3">
+            <h2 className="text-3xl font-semibold tracking-tight">{t.teamTitle}</h2>
+            <p className="text-lg text-muted-foreground">{t.teamBody}</p>
+          </div>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {TEAM.map((member) => (
+              <li key={member.name} className="flex items-center gap-3 rounded-2xl border bg-card p-4">
+                <span
+                  className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 font-heading font-semibold text-primary"
+                  aria-hidden="true"
+                >
+                  {initials(member.name)}
+                </span>
+                <span className="min-w-0 font-medium" lang="en">
+                  {member.name}
+                </span>
+              </li>
+            ))}
+          </ul>
         </section>
 
         {/* ---------- Closing call to action ---------- */}

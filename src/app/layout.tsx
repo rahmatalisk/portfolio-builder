@@ -4,6 +4,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getLang } from "@/lib/i18n-server";
+import { TEAM, TEAM_NAME } from "@/lib/team";
 import "./globals.css";
 
 // Heading font (variable: weight + width). Supports Bangla and English.
@@ -34,8 +35,8 @@ export const metadata: Metadata = {
   // Link previews (the image comes from app/opengraph-image.tsx).
   openGraph: { type: "website", siteName: "Portfolio Builder" },
   twitter: { card: "summary_large_image" },
-  authors: [{ name: "Rahmat Ali" }],
-  creator: "Rahmat Ali, University of South Asia",
+  authors: TEAM.map(({ name }) => ({ name })),
+  creator: `${TEAM_NAME}, University of South Asia`,
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

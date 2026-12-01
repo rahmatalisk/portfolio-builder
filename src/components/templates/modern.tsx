@@ -22,13 +22,14 @@ export function ModernTemplate(props: TemplateProps) {
 
       <div className="mx-auto max-w-5xl px-6 pb-16">
         <header className="-mt-14 flex flex-col gap-5 @3xl:flex-row @3xl:items-end @3xl:justify-between">
-          <div className="flex flex-col gap-4 @xl:flex-row @xl:items-end">
+          <div className="flex flex-col gap-4 @xl:flex-row @xl:items-start">
             <PortfolioAvatar
               src={profile.avatarUrl}
               name={profile.name}
               className="size-28 rounded-3xl ring-4 ring-pf-bg"
             />
-            <div className="@xl:pb-1">
+            {/* pt-16 starts the name just below the banner, so it stays readable. */}
+            <div className="@xl:pt-16">
               <h1 className="text-3xl font-semibold tracking-tight @3xl:text-4xl">{profile.name}</h1>
               {profile.headline && <p className="mt-1 text-pf-muted">{profile.headline}</p>}
             </div>

@@ -51,9 +51,12 @@ export function PreviewPane({
       </div>
 
       <div className="flex min-h-0 flex-1 justify-center overflow-hidden rounded-2xl border bg-muted/60">
+        {/* "relative" keeps absolutely placed parts of the template (like the
+            contact form's hidden spam field) inside this scroll box. Without it
+            they stretch the whole editor page. */}
         <div
           className={cn(
-            "h-full overflow-y-auto transition-[width] duration-300",
+            "relative h-full overflow-y-auto transition-[width] duration-300",
             device === "phone" ? "w-[390px] max-w-full border-x shadow-sm" : "w-full",
           )}
         >

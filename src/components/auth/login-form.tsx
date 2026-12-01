@@ -7,15 +7,18 @@ import { Field } from "@/components/form/field";
 import { SubmitButton } from "@/components/form/submit-button";
 import { CheckInbox } from "@/components/auth/check-inbox";
 import { SocialButtons } from "@/components/auth/social-buttons";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { authClient } from "@/lib/auth-client";
 import { fieldErrors, loginSchema } from "@/lib/validations";
 
 export function LoginForm({
   providers,
   next,
+  socialError,
 }: {
   providers: { google: boolean; github: boolean };
   next: string; // page to open after login
+  socialError: string | null; // why the last Google / GitHub login failed
 }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
@@ -48,6 +51,12 @@ export function LoginForm({
         <h1 className="text-3xl font-semibold tracking-tight">Welcome back</h1>
         <p className="text-muted-foreground">Log in to edit your portfolio and read new messages.</p>
       </div>
+
+      {socialError && (
+        <Alert variant="destructive">
+          <AlertDescription>{socialError}</AlertDescription>
+        </Alert>
+      )}
 
       <SocialButtons providers={providers} callbackURL={next} />
 

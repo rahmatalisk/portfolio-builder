@@ -53,25 +53,35 @@ export async function fetchGithubRepos(input: string): Promise<Result> {
   const limit = await rateLimit(`github:${user.id}`, 20, 60 * 60);
   if (!limit.ok) return { ok: false, message: "Too many searches. Try again in an hour." };
 
-  const response = await fetch(
-    `https://api.github.com/users/${encodeURIComponent(parsed.data)}/repos?type=owner&sort=updated&per_page=100`,
-    {
-      headers: {
-        Accept: "application/vnd.github+json",
-        "User-Agent": "portfolio-builder-app", // GitHub requires a User-Agent
-        ...(process.env.GITHUB_TOKEN && { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }),
+  // A network problem must become a message. An uncaught error here would show
+  // the error page and lose the editor's unsaved changes.
+  const unreachable = { ok: false as const, message: "Could not reach GitHub. Try again." };
+  let data: ApiRepo[];
+  try {
+    const response = await fetch(
+      `https://api.github.com/users/${encodeURIComponent(parsed.data)}/repos?type=owner&sort=updated&per_page=100`,
+      {
+        headers: {
+          Accept: "application/vnd.github+json",
+          "User-Agent": "portfolio-builder-app", // GitHub requires a User-Agent
+          ...(process.env.GITHUB_TOKEN && { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }),
+        },
+        cache: "no-store",
+        signal: AbortSignal.timeout(10_000), // give up after 10 seconds
       },
-      cache: "no-store",
-    },
-  );
+    );
 
-  if (response.status === 404) return { ok: false, message: "No GitHub user with that name." };
-  if (response.status === 403 || response.status === 429) {
-    return { ok: false, message: "GitHub's hourly limit was reached. Try again later." };
+    if (response.status === 404) return { ok: false, message: "No GitHub user with that name." };
+    if (response.status === 403 || response.status === 429) {
+      return { ok: false, message: "GitHub's hourly limit was reached. Try again later." };
+    }
+    if (!response.ok) return unreachable;
+
+    data = (await response.json()) as ApiRepo[];
+  } catch (error) {
+    console.error("[github]", error);
+    return unreachable;
   }
-  if (!response.ok) return { ok: false, message: "Could not reach GitHub. Try again." };
-
-  const data = (await response.json()) as ApiRepo[];
 
   const repos = data
     .filter((repo) => !repo.fork && !repo.archived) // only the user's own, active work
