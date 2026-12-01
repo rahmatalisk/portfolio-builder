@@ -26,8 +26,8 @@ export function getServiceStatus() {
       required: true,
     },
     {
-      name: "Emails (Resend)",
-      ok: has("RESEND_API_KEY"),
+      name: "Emails (Gmail or Resend)",
+      ok: has("GMAIL_USER", "GMAIL_APP_PASSWORD") || has("RESEND_API_KEY"),
       note: "required live: sign-up needs the verification email",
       required: true,
     },

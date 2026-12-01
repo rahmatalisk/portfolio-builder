@@ -14,7 +14,7 @@ Browser ──► Next.js (App Router, runs on Vercel)
               │
               ├── MongoDB Atlas  (Mongoose models + Better Auth collections)
               ├── Better Auth    (login, sessions, roles, email verification)
-              ├── Resend         (emails)
+              ├── Gmail / Resend (emails)
               ├── Cloudinary     (images)
               └── Google Gemini  (AI writing helper)
 ```
@@ -68,7 +68,7 @@ portfolio-builder/
 │   │   ├── auth.ts                   # Better Auth server config
 │   │   ├── auth-client.ts            # Better Auth browser client
 │   │   ├── session.ts                # getSession / requireUser / requireAdmin
-│   │   ├── email.ts                  # sendEmail() with Resend
+│   │   ├── email.ts                  # sendEmail() with Gmail or Resend
 │   │   ├── email-templates.ts        # HTML for the 4 emails
 │   │   ├── validations.ts            # All Zod schemas in one place
 │   │   ├── portfolio.ts              # Load / create portfolios (server)

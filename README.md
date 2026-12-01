@@ -29,7 +29,7 @@ pick a template and share it at `/u/their-name`. Built with **free services only
 | Styling | Tailwind CSS v4 + shadcn/ui | Yes, open source |
 | Database | MongoDB Atlas (M0 cluster) + Mongoose | Yes, free forever tier |
 | Auth | Better Auth (email/password, Google, GitHub) | Yes, open source |
-| Email | Resend | Yes, free plan |
+| Email | Gmail or Resend | Yes, free |
 | Images | Cloudinary | Yes, free plan |
 | AI | Google Gemini API | Yes, free tier |
 | Validation / charts | Zod / Recharts | Yes, open source |
@@ -91,8 +91,9 @@ npm run dev
 
 Open http://localhost:3000.
 
-**No email key yet?** Leave `RESEND_API_KEY` empty. The app prints every email
-(with its verification or reset link) in the terminal where `npm run dev` runs.
+**No email key yet?** Leave the `GMAIL_*` values and `RESEND_API_KEY` empty. The
+app prints every email (with its verification or reset link) in the terminal
+where `npm run dev` runs.
 Click the link there to verify your account.
 
 ## Get the free API keys
@@ -147,7 +148,25 @@ The Google button appears on the login page only when both values are set.
 A GitHub OAuth app allows only one callback URL, so create a **second** app for
 your Vercel URL when you deploy.
 
-### 5. Resend (emails) – optional in development
+### 5. Emails – optional in development
+
+Use **one** of these. When both are set, Gmail is used.
+
+#### Gmail: free, no domain needed, reaches anyone
+
+1. Use a Gmail account made for the project if you do not want your own address
+   shown as the sender.
+2. In that account turn on **2-Step Verification**
+   (https://myaccount.google.com/security).
+3. Create an **App password** at https://myaccount.google.com/apppasswords.
+4. Put the address in `GMAIL_USER` and the 16-letter password in
+   `GMAIL_APP_PASSWORD`. Never use your normal Gmail password.
+
+Gmail limits how many emails an account can send per day (a few hundred), and
+may pause an account that sends too much. Enough for a university project, not
+for a large site.
+
+#### Resend: needs your own domain to reach other people
 
 1. Sign up at https://resend.com.
 2. **API Keys → Create API Key** → copy it into `RESEND_API_KEY`.
@@ -376,7 +395,7 @@ git push -u origin main
 | `NEXT_PUBLIC_APP_URL` | `https://YOUR-APP.vercel.app` (no slash at the end) |
 | `BETTER_AUTH_URL` | the same `https://YOUR-APP.vercel.app` |
 | `BETTER_AUTH_SECRET` | a **new** secret (run the `node -e …` command again) |
-| `MONGODB_URI`, `RESEND_API_KEY`, `EMAIL_FROM`, `CLOUDINARY_*`, `GEMINI_*`, `ADMIN_EMAILS` | same as on your computer |
+| `MONGODB_URI`, `GMAIL_*` or `RESEND_API_KEY` + `EMAIL_FROM`, `CLOUDINARY_*`, `GEMINI_*`, `ADMIN_EMAILS` | same as on your computer |
 | `GOOGLE_*`, `GITHUB_*` | see step 3 |
 
 5. Click **Deploy**. The first build takes 1–2 minutes.
@@ -416,6 +435,7 @@ does not work. Test on `main` or locally.
 |---------|-------------------------|
 | Vercel Hobby | Personal, non-commercial projects; plenty for a university project |
 | MongoDB Atlas M0 | 512 MB storage; old analytics delete themselves after a year |
+| Gmail | A few hundred emails a day; the sender is the Gmail address |
 | Resend free | Without your own domain, emails only reach **your own** Resend address |
 | Cloudinary free | Generous monthly credits; images are shrunk to 1600 px on upload |
 | Gemini free tier | Rate-limited; our own 20-per-day limit keeps usage low |
@@ -429,7 +449,7 @@ does not work. Test on `main` or locally.
 | Server log says "You are using the default secret" | `BETTER_AUTH_SECRET` is missing in Vercel. |
 | Google: `redirect_uri_mismatch` | Add the exact `/api/auth/callback/google` URL for that domain in Google Cloud. |
 | GitHub login goes to localhost | You are using the local OAuth app's keys on Vercel; create the second app. |
-| Verification email never arrives | Resend free sends only to your own Resend email without a domain. Check Resend → Logs. Locally, the link is printed in the terminal. |
+| Verification email never arrives | Check the spam folder and the server log (`[email] … error`). Gmail: use an app password, not your normal one. Resend without a domain only sends to your own Resend email. With no email service, the link is printed in the terminal. |
 | "Image upload is not set up yet" | Add the three `CLOUDINARY_*` variables. |
 | AI says "busy" | Gemini free quota reached or the model was renamed; set `GEMINI_MODEL` to a current model name. |
 | Analytics stays at 0 | Your own visits are not counted. Visit in a private window, and make sure the portfolio is published and not private. |
