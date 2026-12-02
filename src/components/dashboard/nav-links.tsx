@@ -11,6 +11,7 @@ import {
   QuoteIcon,
   SettingsIcon,
   ShieldIcon,
+  UsersIcon,
   type LucideIcon,
 } from "lucide-react";
 import type { Dictionary } from "@/lib/i18n";
@@ -28,6 +29,7 @@ const NAV: NavItem[] = [
   { href: "/dashboard/messages", key: "messages", icon: InboxIcon, badge: "messages" },
   { href: "/dashboard/testimonials", key: "testimonials", icon: QuoteIcon, badge: "testimonials" },
   { href: "/dashboard/blog", key: "blog", icon: NotebookPenIcon },
+  { href: "/dashboard/team", key: "team", icon: UsersIcon }, // everyone can see it; only admins can edit
   { href: "/dashboard/settings", key: "settings", icon: SettingsIcon },
 ];
 

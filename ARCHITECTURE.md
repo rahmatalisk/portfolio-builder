@@ -44,6 +44,7 @@ portfolio-builder/
 │   │   │   ├── messages/page.tsx     # Contact form inbox
 │   │   │   ├── testimonials/page.tsx # Approve / reject testimonials
 │   │   │   ├── blog/…                # List, new, edit posts (Markdown)
+│   │   │   ├── team/page.tsx         # Team cards: everyone sees them, only admins edit
 │   │   │   └── settings/page.tsx     # Username, publish, privacy, account
 │   │   ├── admin/page.tsx            # Admin panel (admin role only)
 │   │   ├── u/[username]/             # PUBLIC portfolio
@@ -51,6 +52,8 @@ portfolio-builder/
 │   │   │   ├── opengraph-image.tsx   # Auto-generated social share image (name, headline, skills)
 │   │   │   └── blog/…                # Public blog list + post
 │   │   ├── testimonial/[token]/page.tsx  # Testimonial request form
+│   │   ├── team/edit/page.tsx        # Admins add / edit team cards; members edit theirs with a code
+│   │   │   (api/team/photo/route.ts  # sets / removes a member's profile photo)
 │   │   └── api/
 │   │       ├── auth/[...all]/route.ts    # Better Auth endpoints
 │   │       ├── upload/route.ts           # Image upload → Cloudinary
@@ -144,7 +147,11 @@ Post                 (blog)
 AiUsage              (AI daily limit)
   userId, day ("2026-11-30"), count       unique index on (userId, day)
 
-RateLimit            (contact form, uploads, view counting, testimonial form)
+TeamProfile          ("Meet Group A" cards, one per member)
+  member (name, unique: one of the 8 in lib/team.ts, or a member an admin added),
+  studentId, phone, photo (https link, Cloudinary), createdAt, updatedAt
+
+RateLimit            (contact form, uploads, view counting, testimonial form, team form)
   _id ("<key>:<window start>"), count, expiresAt
   one document per key and time window   TTL index deletes old rows automatically
 ```
@@ -162,11 +169,13 @@ RateLimit            (contact form, uploads, view counting, testimonial form)
 | `/dashboard/messages` | users | Contact form inbox: reply, read / unread, delete |
 | `/dashboard/testimonials` | users | Request link, approve / reject |
 | `/dashboard/blog` | users | Write Markdown posts |
+| `/dashboard/team` | users (edit buttons: admins only) | The Group A cards. Admins get "Add / edit team" and a pencil on each card |
 | `/dashboard/settings` | users | Username, private mode, name, password, sessions |
 | `/admin` | admins | Totals, user list, ban / unban, roles |
 | `/u/[username]` | everyone | Public portfolio (SEO + OG image + contact form) |
 | `/u/[username]/blog/[slug]` | everyone | Public blog post |
 | `/testimonial/[token]` | anyone with link | Leave a testimonial |
+| `/team/edit` | admins, or Group A with `TEAM_ACCESS_CODE` | Fill in a card for "Meet Group A": student ID, phone number, profile photo. Admins can also add and remove members |
 
 ## 5. Why these choices (viva answers)
 
@@ -403,6 +412,39 @@ Owner: Dashboard → Testimonials → Approve / Reject / Hide / Delete
 Public page: only status "approved" is shown (newest 12)
 ```
 "New link" replaces the secret, so an over-shared link stops working.
+
+## 16b. Team cards ("Meet Group A")
+
+```
+lib/team.ts          the 8 names + known student IDs (base list, in code)
+/team/edit           pick a name; fill student ID and phone number; choose a profile photo
+   saveTeamProfile():       lib/team-access.ts checkTeamAccess() → Zod → TeamProfile upsert
+   POST /api/team/photo:    checkTeamAccess() → member exists? → JPG/PNG/WebP ≤ 2 MB → Cloudinary
+                            → saved on the card at once (or remove=1 to delete the link)
+   deleteTeamMember():      requireAdmin(); only members an admin added, never the 8 in lib/team.ts
+checkTeamAccess():   admin (session role "admin", checked on the server)  → allowed, no code
+                     everyone else → TEAM_ACCESS_CODE set? → 40 tries per visitor per hour
+                                     → code matches (constant-time)
+lib/team-profiles.ts getTeam() = base list + saved TeamProfile on top + members an admin added
+                     (falls back to the base list if the database is slow or down); used by the home page
+```
+
+What the home page shows (`components/landing/team-section.tsx`, `team-grid.tsx`): one photo card per
+member with the profile photo, name and student ID (and the phone number once it is added, as a `tel:` link).
+A member with no student ID shows the placeholder `0000` (`DUMMY_STUDENT_ID` in `lib/team.ts`; it is never saved).
+A member without a photo gets their initials on the site's dark green, so the grid still looks tidy.
+Photo links are only used when they are https and from Cloudinary, Google or GitHub (`safePhoto()`).
+
+- **Admins only:** an "Add / edit team" button in the section header and a pencil on each photo
+  (it opens `/team/edit?member=<name>`). The same cards are in the dashboard sidebar (**Team**,
+  `/dashboard/team`): every logged-in user can look, only admins see the buttons. `app/page.tsx` passes `isAdmin` (session role) down, so
+  the button and pencils are simply not in the HTML for everyone else. The checks that matter are in
+  the page, the Server Actions and the photo route, because hiding a button is not security.
+- The photo route is a Route Handler and not a Server Action because Server Actions only accept
+  1 MB by default and photos may be 2 MB.
+- Replacing or removing a photo does not delete the old file from Cloudinary (it only drops the link).
+
+The student ID and phone number are public (on purpose).
 
 ## 17. Blog
 

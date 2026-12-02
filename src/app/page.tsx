@@ -19,12 +19,13 @@ import { getDictionary } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { getShowcasePortfolios } from "@/lib/showcase";
 import { getSession } from "@/lib/session";
-import { TEAM } from "@/lib/team";
+import { getTeam } from "@/lib/team-profiles";
 
 export default async function HomePage() {
-  const [session, lang, portfolios] = await Promise.all([getSession(), getLang(), getShowcasePortfolios()]);
+  const [session, lang, portfolios, team] = await Promise.all([getSession(), getLang(), getShowcasePortfolios(), getTeam()]);
   const t = getDictionary(lang).landing;
   const signedIn = Boolean(session);
+  const isAdmin = session?.user.role === "admin"; // only admins get the "Add / edit team" button
   const ctaHref = signedIn ? "/dashboard" : "/signup";
   const hasPortfolios = portfolios.length > 0;
 
@@ -64,7 +65,7 @@ export default async function HomePage() {
 
         <Features t={t} lang={lang} />
         <Faq t={t} lang={lang} ctaHref={ctaHref} ctaLabel={signedIn ? t.dashboard : t.heroCta} />
-        <TeamSection t={t} lang={lang} members={TEAM} />
+        <TeamSection t={t} lang={lang} members={team} isAdmin={isAdmin} />
         <ClosingCta t={t} signedIn={signedIn} />
       </main>
 
