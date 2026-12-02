@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 type Labels = Dictionary["portfolio"];
 
 const inputClass =
-  "w-full rounded-xl border border-pf-border bg-pf-bg px-4 py-3 text-pf-fg placeholder:text-pf-muted focus:border-pf-accent focus:ring-2 focus:ring-pf-accent/30 focus:outline-none disabled:opacity-60 aria-invalid:border-red-500";
+  "w-full rounded-2xl border border-pf-fg/15 bg-pf-bg/60 px-4 py-3.5 text-pf-fg backdrop-blur placeholder:text-pf-muted transition-colors focus:border-pf-accent focus:ring-4 focus:ring-pf-accent/20 focus:outline-none disabled:opacity-60 aria-invalid:border-red-500";
 
 export function ContactForm({ username, t }: { username?: string; t: Labels }) {
   return username ? <LiveForm username={username} t={t} /> : <FormFields disabled t={t} />;
@@ -102,7 +102,7 @@ function FormFields({ disabled, pending, state, t }: { disabled?: boolean; pendi
         <button
           type="submit"
           disabled={disabled || pending}
-          className="inline-flex items-center gap-2 rounded-full bg-pf-accent px-5 py-2.5 font-medium text-pf-on-accent transition-opacity hover:opacity-90 disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-full bg-linear-to-b from-[color-mix(in_oklab,var(--pf-accent),white_16%)] to-pf-accent px-6 py-3 font-medium text-pf-on-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_12px_30px_-12px_var(--pf-accent)] transition-all duration-300 hover:-translate-y-0.5 disabled:opacity-60"
         >
           {pending ? <Loader2Icon className="size-4 animate-spin" /> : <SendIcon className="size-4" />}
           {pending ? t.sending : t.send}

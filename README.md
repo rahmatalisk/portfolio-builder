@@ -266,8 +266,9 @@ public repos) and put it in `GITHUB_TOKEN`.
    to a teacher or teammate. Their testimonial waits as *pending* (red badge in the
    sidebar) until you press *Approve*. *New link* makes the old link stop working.
 3. **Bangla / English:** the `EN | বাংলা` switch on the landing page and in the
-   dashboard sidebar changes the app's language (saved in a cookie). For your
-   public page, choose the language of the section titles in Editor → Design.
+   dashboard sidebar changes the language of the home page, the menus and the
+   sidebar (saved in a cookie). The dashboard forms and pages stay in English. For
+   your public page, choose the language of the section titles in Editor → Design.
 4. **Admin panel** (`/admin`, admins only): totals, user search, ban with a reason
    (logs the user out and hides their portfolio), unban, make / remove admin, and
    delete a user with all their data.

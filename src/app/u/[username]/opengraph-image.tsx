@@ -44,10 +44,7 @@ export default async function Image({ params }: { params: Promise<{ username: st
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
-          {avatar && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={avatar} alt="" width={120} height={120} style={{ borderRadius: 999, objectFit: "cover" }} />
-          )}
+          {avatar && <img src={avatar} alt="" width={120} height={120} style={{ borderRadius: 999, objectFit: "cover" }} />}
           <div style={{ display: "flex", fontSize: 30, color: "#5d6865" }}>/u/{username}</div>
         </div>
 

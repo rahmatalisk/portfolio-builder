@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Anek_Bangla, Hind_Siliguri } from "next/font/google";
+import { Anek_Bangla, Hind_Siliguri, Instrument_Serif } from "next/font/google";
 import { RouteProgress } from "@/components/route-progress";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -21,6 +21,15 @@ const body = Hind_Siliguri({
   variable: "--font-body",
   subsets: ["latin", "bengali"],
   weight: ["400", "500", "600", "700"],
+});
+
+// An elegant serif for the "Minimal" portfolio template (names, titles, quotes). It has Latin
+// letters only; Bangla text falls back to the heading font, see `--font-serif` in globals.css.
+const serif = Instrument_Serif({
+  variable: "--font-serif-display",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
 });
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
@@ -47,7 +56,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
 
   return (
     // suppressHydrationWarning: next-themes changes the class before React loads.
-    <html lang={lang} suppressHydrationWarning className={`${display.variable} ${body.variable} h-full antialiased`}>
+    <html lang={lang} suppressHydrationWarning className={`${display.variable} ${body.variable} ${serif.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <ThemeProvider>
           {/* The loading bar shown while moving between pages. */}

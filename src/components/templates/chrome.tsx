@@ -55,14 +55,15 @@ export function profileStats(props: TemplateProps) {
 /* ------------------------------------------------------------------ */
 
 const BUTTON_BASE =
-  "inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium whitespace-nowrap transition-all duration-200 active:scale-[0.98]";
+  "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[0.9375rem] font-medium whitespace-nowrap transition-all duration-300 active:scale-[0.98]";
 
 const BUTTON_VARIANTS = {
-  /** Accent colour. */
-  solid: "bg-pf-accent text-pf-on-accent shadow-[0_10px_28px_-14px_var(--pf-accent)] hover:-translate-y-0.5 hover:brightness-110",
+  /** Accent colour, with a soft light on top and a glow below. */
+  solid:
+    "bg-linear-to-b from-[color-mix(in_oklab,var(--pf-accent),white_16%)] to-pf-accent text-pf-on-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_12px_30px_-12px_var(--pf-accent)] hover:-translate-y-0.5 hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_20px_38px_-12px_var(--pf-accent)]",
   /** Text colour on the page colour: calm and sharp. */
-  ink: "bg-pf-fg text-pf-bg hover:-translate-y-0.5 hover:opacity-90",
-  outline: "border border-pf-border text-pf-fg hover:border-pf-fg/40 hover:bg-pf-card",
+  ink: "bg-pf-fg text-pf-bg shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_12px_28px_-14px_var(--pf-fg)] hover:-translate-y-0.5 hover:opacity-90",
+  outline: "border border-pf-fg/15 bg-pf-bg/40 text-pf-fg backdrop-blur hover:border-pf-fg/35 hover:bg-pf-card",
   /** For use ON an accent coloured background. */
   inverse: "bg-pf-on-accent text-pf-accent hover:-translate-y-0.5 hover:opacity-90",
   inverseOutline: "border border-pf-on-accent/35 text-pf-on-accent hover:bg-pf-on-accent/12",

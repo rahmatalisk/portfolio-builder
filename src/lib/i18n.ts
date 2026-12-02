@@ -103,6 +103,11 @@ const en = {
     },
     stepsBody: "Three steps. No design skills, no hosting, no cost.",
     templatesPoints: ["Light or dark", "Any accent colour", "Switch any time"],
+    templateCards: [
+      { name: "Minimal", detail: "Calm and editorial: a big serif name, a framed portrait and an index of your projects." },
+      { name: "Modern", detail: "Frosted glass and soft colour: a floating header, a stat bar and project cards." },
+      { name: "Creative", detail: "Loud typography: a huge name, a sliding skills strip and a bold footer." },
+    ],
     templatesPick: "Choose a template",
     templatesUse: "Start building",
     portfoliosYours: "Your portfolio could be next",
@@ -261,6 +266,11 @@ const bn: Dictionary = {
     },
     stepsBody: "তিনটি ধাপ। ডিজাইন জানা, হোস্টিং বা খরচ কিছুই লাগে না।",
     templatesPoints: ["লাইট বা ডার্ক", "যেকোনো রঙ", "যেকোনো সময় বদল"],
+    templateCards: [
+      { name: "Minimal", detail: "শান্ত, ম্যাগাজিনের মতো: বড় সেরিফ নাম, ফ্রেমে ছবি আর প্রজেক্টের সূচি।" },
+      { name: "Modern", detail: "ঝাপসা কাচ আর নরম রং: ভাসমান হেডার, সংখ্যার বার আর প্রজেক্ট কার্ড।" },
+      { name: "Creative", detail: "সাহসী টাইপোগ্রাফি: বিশাল নাম, চলন্ত স্কিল স্ট্রিপ আর জোরালো ফুটার।" },
+    ],
     templatesPick: "টেমপ্লেট বেছে নিন",
     templatesUse: "বানানো শুরু করুন",
     portfoliosYours: "পরেরটি হতে পারে আপনারই",

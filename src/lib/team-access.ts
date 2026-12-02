@@ -31,7 +31,8 @@ export async function checkTeamAccess(code: string): Promise<TeamAccess> {
 
   const expected = process.env.TEAM_ACCESS_CODE;
   if (!expected) {
-    return { allowed: false, status: 503, message: "Team cards are not set up yet. Add TEAM_ACCESS_CODE to .env.local and restart the app." };
+    // Visitors can read this message, so it does not talk about settings. The setup is in .env.example and the README.
+    return { allowed: false, status: 503, message: "Editing team cards is switched off for now. Ask the site admin." };
   }
 
   // Count every try (40 an hour per visitor is plenty for 8 people, too few to guess a code).

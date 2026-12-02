@@ -86,10 +86,7 @@ export function TeamProfileForm({ members, isAdmin, codeConfigured, initialMembe
       {!isAdmin && !codeConfigured && (
         <div role="alert" className="flex gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
           <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <p>
-            This form is switched off. Add <code className="font-mono">TEAM_ACCESS_CODE=your-secret-word</code> to <code className="font-mono">.env.local</code>{" "}
-            and restart the app (on Vercel: add it under Environment Variables and redeploy). Admins can use it without a code.
-          </p>
+          <p>Editing your own card is switched off for now. Ask the site admin: admins can log in and edit every card.</p>
         </div>
       )}
 
