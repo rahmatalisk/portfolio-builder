@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { GitHubIcon, GoogleIcon } from "@/components/icons";
 import { authClient } from "@/lib/auth-client";
+import { cn } from "@/lib/utils";
 
 type Provider = "google" | "github";
 
@@ -24,6 +25,9 @@ export function SocialButtons({
 
   if (!providers.google && !providers.github) return null;
 
+  // One button fills the whole row; two buttons share it.
+  const both = providers.google && providers.github;
+
   async function signIn(provider: Provider) {
     setLoading(provider);
     // Better Auth sends the browser to Google/GitHub, then back to callbackURL.
@@ -40,17 +44,17 @@ export function SocialButtons({
 
   return (
     <div className="grid gap-3">
-      <div className="grid grid-cols-2 gap-3">
+      <div className={cn("grid gap-3", both ? "grid-cols-2" : "grid-cols-1")}>
         {providers.google && (
-          <Button variant="outline" size="lg" className="h-10 bg-card" disabled={loading !== null} onClick={() => signIn("google")}>
+          <Button variant="outline" size="lg" className="h-11 rounded-xl bg-card text-sm" disabled={loading !== null} onClick={() => signIn("google")}>
             {loading === "google" ? <Loader2Icon className="animate-spin" /> : <GoogleIcon />}
-            Google
+            {both ? "Google" : "Continue with Google"}
           </Button>
         )}
         {providers.github && (
-          <Button variant="outline" size="lg" className="h-10 bg-card" disabled={loading !== null} onClick={() => signIn("github")}>
+          <Button variant="outline" size="lg" className="h-11 rounded-xl bg-card text-sm" disabled={loading !== null} onClick={() => signIn("github")}>
             {loading === "github" ? <Loader2Icon className="animate-spin" /> : <GitHubIcon />}
-            GitHub
+            {both ? "GitHub" : "Continue with GitHub"}
           </Button>
         )}
       </div>

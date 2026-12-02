@@ -12,13 +12,15 @@ type FieldProps = React.ComponentProps<"input"> & {
   error?: string;
   /** Extra element on the right of the label, e.g. a "Forgot password?" link. */
   labelAction?: React.ReactNode;
+  /** A small icon shown inside the input, on the left. */
+  icon?: React.ReactNode;
 };
 
 /**
  * Label + input + error message in one component.
  * Password fields automatically get a "show / hide" button.
  */
-export function Field({ label, name, error, labelAction, type = "text", className, ...props }: FieldProps) {
+export function Field({ label, name, error, labelAction, icon, type = "text", className, ...props }: FieldProps) {
   const [showPassword, setShowPassword] = useState(false);
   const isPassword = type === "password";
   const errorId = `${name}-error`;
@@ -31,13 +33,18 @@ export function Field({ label, name, error, labelAction, type = "text", classNam
       </div>
 
       <div className="relative">
+        {icon && (
+          <span className="pointer-events-none absolute inset-y-0 left-0 flex w-11 items-center justify-center text-muted-foreground [&_svg]:size-4">
+            {icon}
+          </span>
+        )}
         <Input
           id={name}
           name={name}
           type={isPassword && showPassword ? "text" : type}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
-          className={cn("h-10 bg-card", isPassword && "pr-10", className)}
+          className={cn("h-10 bg-card", icon && "pl-10", isPassword && "pr-10", className)}
           {...props}
         />
         {isPassword && (
