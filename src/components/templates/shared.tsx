@@ -7,7 +7,7 @@
  * AND inside the narrow live preview of the editor.
  */
 import Image from "next/image";
-import { ArrowRightIcon, ArrowUpRightIcon, AwardIcon, GlobeIcon, MailIcon, MapPinIcon, PhoneIcon, QuoteIcon } from "lucide-react";
+import { ArrowRightIcon, ArrowUpRightIcon, AwardIcon, GlobeIcon, MailIcon, MapPinIcon, PhoneIcon, PlusIcon, QuoteIcon } from "lucide-react";
 import { FacebookIcon, GitHubIcon, LinkedInIcon, XIcon } from "@/components/icons";
 import Link from "next/link";
 import { getDictionary, type Dictionary } from "@/lib/i18n";
@@ -230,13 +230,29 @@ export function SectionBody({
       return (
         <Paragraphs
           text={data.profile.bio}
-          className={variant === "creative" ? "text-lg @3xl:text-xl" : "text-[17px] leading-8 text-pf-fg/85"}
+          className={
+            variant === "creative"
+              ? "text-lg @3xl:text-xl"
+              : // The first paragraph is the "lead": a little bigger and darker than the rest.
+                "text-[17px] leading-8 text-pf-fg/80 [&>p:first-child]:text-xl [&>p:first-child]:leading-9 [&>p:first-child]:text-pf-fg @2xl:[&>p:first-child]:text-[1.35rem] @2xl:[&>p:first-child]:leading-10"
+          }
         />
       );
 
     case "skills":
       return variant === "creative" ? (
-        <p className="font-heading text-2xl leading-snug font-medium @3xl:text-3xl">{data.skills.join("  /  ")}</p>
+        <ul className="flex flex-wrap items-baseline gap-x-1 gap-y-1 font-heading text-2xl leading-snug font-medium @3xl:text-3xl">
+          {data.skills.map((skill, i) => (
+            <li key={skill} className="flex items-baseline">
+              <span className="cursor-default transition-colors duration-200 hover:text-pf-accent-text">{skill}</span>
+              {i < data.skills.length - 1 && (
+                <span aria-hidden="true" className="px-2 text-pf-accent-text/40">
+                  /
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
       ) : (
         <ul className="flex flex-wrap gap-2.5">
           {data.skills.map((skill) => (
@@ -284,7 +300,7 @@ export function SectionBody({
       );
 
     case "projects":
-      return <Projects projects={data.projects} variant={variant} t={t} />;
+      return <Projects projects={data.projects} variant={variant} t={t} language={data.language} />;
 
     case "certificates":
       return (
@@ -411,8 +427,37 @@ function ProjectImage({ project, className }: { project: ProjectItem; className?
   );
 }
 
-/** Without a picture, a project gets a coloured cover with its initials. */
-function ProjectCover({ project, index, className }: { project: ProjectItem; index: number; className?: string }) {
+/** "01", "02" … (or "০১" in Bangla): the number of a project. */
+function projectNumber(index: number, language: "en" | "bn") {
+  return new Intl.NumberFormat(language === "bn" ? "bn-BD" : "en", { minimumIntegerDigits: 2, useGrouping: false }).format(index + 1);
+}
+
+// What is drawn on a cover besides the gradient. Each project gets a different one.
+const COVER_PATTERNS = [
+  <span key="rings" aria-hidden="true">
+    <span className="absolute -top-10 -right-10 size-40 rounded-full bg-pf-on-accent/10" />
+    <span className="absolute -bottom-14 -left-8 size-36 rounded-full bg-pf-on-accent/8" />
+  </span>,
+  <span key="stripes" aria-hidden="true" className="pf-cover-stripes absolute inset-0" />,
+  <span key="dots" aria-hidden="true" className="pf-cover-dots absolute inset-0" />,
+  <span key="ring" aria-hidden="true" className="absolute top-1/2 left-1/2 size-60 -translate-x-1/2 -translate-y-1/2 rounded-full border-[30px] border-pf-on-accent/10" />,
+];
+
+/**
+ * Without a picture, a project gets a coloured cover: a pattern, its initials,
+ * its first tag and its number.
+ */
+function ProjectCover({
+  project,
+  index,
+  number,
+  className,
+}: {
+  project: ProjectItem;
+  index: number;
+  number: string;
+  className?: string;
+}) {
   if (project.imageUrl) return <ProjectImage project={project} className={className} />;
 
   const initials = project.title
@@ -424,12 +469,17 @@ function ProjectCover({ project, index, className }: { project: ProjectItem; ind
 
   return (
     <div
-      className={cn("pf-cover relative flex aspect-video items-center justify-center overflow-hidden", className)}
+      className={cn("pf-cover relative flex aspect-video items-center justify-center overflow-hidden text-pf-on-accent", className)}
       style={{ "--angle": `${(135 + index * 55) % 360}deg` } as React.CSSProperties}
       aria-hidden="true"
     >
-      <span className="absolute -top-10 -right-10 size-40 rounded-full bg-pf-on-accent/10" />
-      <span className="absolute -bottom-14 -left-8 size-36 rounded-full bg-pf-on-accent/8" />
+      {COVER_PATTERNS[index % COVER_PATTERNS.length]}
+      {project.tags[0] && (
+        <span className="absolute top-3.5 left-4 max-w-[70%] truncate rounded-full bg-pf-on-accent/15 px-2.5 py-0.5 text-xs font-medium backdrop-blur-sm">
+          {project.tags[0]}
+        </span>
+      )}
+      <span className="absolute right-4 bottom-3 font-heading text-sm font-semibold text-pf-on-accent/70 tabular-nums">{number}</span>
       <span className="relative font-heading text-5xl font-bold text-pf-on-accent/90 transition-transform duration-500 group-hover:scale-110">
         {initials || "·"}
       </span>
@@ -437,16 +487,56 @@ function ProjectCover({ project, index, className }: { project: ProjectItem; ind
   );
 }
 
-function Projects({ projects, variant, t }: { projects: ProjectItem[]; variant: TemplateId; t: Dictionary["portfolio"] }) {
-  // Minimal: a simple, airy list.
+/**
+ * How many projects show at first; the rest sit behind a "show more" button.
+ * The cards are laid out in pairs, with one wide card first when the count is odd,
+ * so the first group has an odd count (7) when the total is odd and an even one (6)
+ * when it is even. That way no group ends with a lonely half-empty row.
+ */
+function firstProjectCount(total: number) {
+  return total % 2 === 1 ? 7 : 6;
+}
+
+type ProjectsProps = { projects: ProjectItem[]; variant: TemplateId; t: Dictionary["portfolio"]; language: "en" | "bn" };
+
+function Projects({ projects, variant, t, language }: ProjectsProps) {
+  const count = firstProjectCount(projects.length);
+  const first = projects.slice(0, count);
+  const rest = projects.slice(count);
+
+  return (
+    <div className="grid gap-8">
+      <ProjectList projects={first} offset={0} variant={variant} t={t} language={language} />
+
+      {rest.length > 0 && (
+        // A plain <details>: it works without JavaScript and the hidden projects stay in the page.
+        <details className="group/more grid">
+          <summary className="mx-auto flex w-fit cursor-pointer list-none items-center gap-2 rounded-full border border-pf-border px-5 py-2.5 text-sm font-medium transition-colors hover:border-pf-fg/40 hover:bg-pf-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-accent [&::-webkit-details-marker]:hidden">
+            <PlusIcon className="size-4 transition-transform duration-300 group-open/more:rotate-45" aria-hidden="true" />
+            <span className="group-open/more:hidden">
+              {t.showMoreProjects} ({new Intl.NumberFormat(language === "bn" ? "bn-BD" : "en").format(rest.length)})
+            </span>
+            <span className="hidden group-open/more:inline">{t.showFewerProjects}</span>
+          </summary>
+          <div className="mt-8">
+            <ProjectList projects={rest} offset={count} variant={variant} t={t} language={language} />
+          </div>
+        </details>
+      )}
+    </div>
+  );
+}
+
+function ProjectList({ projects, offset, variant, t, language }: ProjectsProps & { offset: number }) {
+  // Minimal: a ruled list, like the contents page of a book.
   if (variant === "minimal") {
     return (
-      <ul className="grid gap-12">
+      <ul className="divide-y divide-pf-border border-y border-pf-border">
         {projects.map((p) => (
-          <li key={p.id} className="group grid gap-3">
-            <ProjectImage project={p} className="rounded-2xl" />
+          <li key={p.id} className="group grid min-w-0 gap-3 py-7">
+            <ProjectImage project={p} className="max-w-md rounded-2xl" />
             <p className="text-xl font-semibold tracking-tight">{p.title}</p>
-            {p.description && <Paragraphs text={p.description} className="text-pf-fg/80" />}
+            {p.description && <Paragraphs text={p.description} className="text-pf-fg/75" />}
             <Tags tags={p.tags} />
             <ProjectLinks project={p} t={t} />
           </li>
@@ -455,52 +545,80 @@ function Projects({ projects, variant, t }: { projects: ProjectItem[]; variant: 
     );
   }
 
-  // Modern: cards with a cover, two columns.
+  // Modern: cards with a cover, two columns. The very first project is a wide "featured" card.
   if (variant === "modern") {
+    const featured = offset === 0 && projects.length % 2 === 1; // the wide card first
     return (
       <ul className="grid gap-6 @2xl:grid-cols-2">
-        {projects.map((p, i) => (
-          <li
-            key={p.id}
-            className="group flex flex-col overflow-hidden rounded-3xl border border-pf-border bg-pf-bg transition-all duration-300 hover:-translate-y-1 hover:border-pf-accent/40 hover:shadow-[0_24px_48px_-28px_var(--pf-accent)]"
-          >
-            <ProjectCover project={p} index={i} />
-            <div className="flex flex-1 flex-col gap-3 p-6">
-              <p className="text-xl font-semibold tracking-tight">{p.title}</p>
-              {p.description && <p className="line-clamp-4 leading-relaxed text-pf-muted">{p.description}</p>}
-              <Tags tags={p.tags} />
-              {(p.liveUrl || p.repoUrl) && (
-                <div className="mt-auto pt-2">
-                  <ProjectLinks project={p} t={t} />
-                </div>
+        {projects.map((p, i) => {
+          const wide = featured && i === 0;
+          return (
+            <li
+              key={p.id}
+              className={cn(
+                "group flex flex-col overflow-hidden rounded-3xl border border-pf-border bg-pf-bg transition-all duration-300 hover:-translate-y-1 hover:border-pf-accent/40 hover:shadow-[0_24px_48px_-28px_var(--pf-accent)]",
+                wide && "@2xl:col-span-2 @2xl:flex-row",
               )}
-            </div>
-          </li>
-        ))}
+            >
+              <ProjectCover
+                project={p}
+                index={offset + i}
+                number={projectNumber(offset + i, language)}
+                className={cn(wide && "@2xl:aspect-auto @2xl:min-h-72 @2xl:w-[46%] @2xl:shrink-0")}
+              />
+              <div className={cn("flex flex-1 flex-col gap-3 p-6", wide && "@2xl:justify-center @2xl:p-10")}>
+                <p className={cn("text-xl font-semibold tracking-tight", wide && "@2xl:text-3xl")}>{p.title}</p>
+                {p.description && <p className={cn("line-clamp-4 leading-relaxed text-pf-muted", wide && "@2xl:line-clamp-6 @2xl:text-lg")}>{p.description}</p>}
+                <Tags tags={p.tags} />
+                {(p.liveUrl || p.repoUrl) && (
+                  <div className="mt-auto pt-2">
+                    <ProjectLinks project={p} t={t} />
+                  </div>
+                )}
+              </div>
+            </li>
+          );
+        })}
       </ul>
     );
   }
 
-  // Creative: tiles; the first project is big and coloured.
+  // Creative: big tiles with a number and an arrow. The first one is large and coloured;
+  // the others turn into the accent colour when you point at them.
   return (
     <ul className="grid gap-4 @2xl:grid-cols-2">
-      {projects.map((p, i) => (
-        <li
-          key={p.id}
-          className={cn(
-            "group flex flex-col gap-4 overflow-hidden rounded-3xl p-7 transition-transform duration-300 hover:-translate-y-1",
-            i === 0 ? "bg-pf-accent text-pf-on-accent @2xl:col-span-2" : "bg-pf-card",
-          )}
-        >
-          <ProjectImage project={p} className="-mx-7 -mt-7" />
-          <p className="font-heading text-2xl font-semibold @3xl:text-3xl">{p.title}</p>
-          {p.description && <p className="leading-relaxed opacity-85">{p.description}</p>}
-          {p.tags.length > 0 && <p className="text-sm opacity-70">{p.tags.join(" / ")}</p>}
-          <div className={cn(i === 0 && "[&_a]:text-pf-on-accent")}>
-            <ProjectLinks project={p} t={t} />
-          </div>
-        </li>
-      ))}
+      {projects.map((p, i) => {
+        const hero = offset === 0 && i === 0; // the coloured tile
+        const wide = hero && projects.length % 2 === 1; // and it spans both columns when that fills the rows
+        return (
+          <li
+            key={p.id}
+            className={cn(
+              "group relative flex flex-col gap-4 overflow-hidden rounded-3xl p-7 transition-all duration-300 hover:-translate-y-1",
+              // The thin ring keeps the tile visible even when the accent is close to the page colour.
+              hero ? "bg-pf-accent text-pf-on-accent ring-1 ring-pf-fg/15 ring-inset" : "bg-pf-card hover:bg-pf-accent hover:text-pf-on-accent",
+              wide && "@2xl:col-span-2",
+            )}
+          >
+            {hero && (
+              <span aria-hidden="true" className="absolute -top-24 -right-16 size-72 rounded-full bg-pf-on-accent/10 transition-transform duration-500 group-hover:scale-110" />
+            )}
+            <ProjectImage project={p} className="-mx-7 -mt-7" />
+            <div className="relative flex items-center justify-between text-sm opacity-60">
+              <span className="tabular-nums">{projectNumber(offset + i, language)}</span>
+              {(p.liveUrl || p.repoUrl) && (
+                <ArrowUpRightIcon className="size-5 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" aria-hidden="true" />
+              )}
+            </div>
+            <p className="relative font-heading text-2xl font-semibold @3xl:text-3xl">{p.title}</p>
+            {p.description && <p className="relative leading-relaxed opacity-85">{p.description}</p>}
+            {p.tags.length > 0 && <p className="relative text-sm opacity-70">{p.tags.join(" / ")}</p>}
+            <div className={cn("relative", hero ? "[&_a]:text-pf-on-accent" : "group-hover:[&_a]:text-pf-on-accent")}>
+              <ProjectLinks project={p} t={t} />
+            </div>
+          </li>
+        );
+      })}
     </ul>
   );
 }

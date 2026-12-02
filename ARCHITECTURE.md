@@ -62,7 +62,7 @@ portfolio-builder/
 │   │   ├── dashboard/                # Sidebar, cards, charts
 │   │   ├── editor/                   # Editor: tabs, list editor, drag & drop, preview
 │   │   ├── templates/                # minimal / modern / creative + shared parts
-│   │   └── landing/                  # Landing page parts
+│   │   └── landing/                  # Home page: one file per section (hero, steps, templates, ...)
 │   ├── lib/                          # Plain helper code (no UI)
 │   │   ├── db.ts                     # MongoDB connection (cached)
 │   │   ├── auth.ts                   # Better Auth server config
@@ -153,7 +153,7 @@ RateLimit            (contact form, uploads, view counting, testimonial form)
 
 | URL | Who | What |
 |-----|-----|------|
-| `/` | everyone | Landing: live preview, real template gallery, cards of published portfolios (`lib/showcase.ts`), FAQ, EN / বাংলা |
+| `/` | everyone | Home: hero with live preview, numbers, steps, real-template stage, cards of published portfolios (`lib/showcase.ts`), features, FAQ, team, footer, EN / বাংলা |
 | `/signup`, `/login` | guests | Email/password, Google, GitHub. After sign-up a "check your inbox" screen with a resend button |
 | `/forgot-password`, `/reset-password` | guests | Password reset by email |
 | `/dashboard` | users | Score + tips, quick stats, QR code, share link |
@@ -220,9 +220,17 @@ RateLimit            (contact form, uploads, view counting, testimonial form)
 - **Links between sections** use `SectionLink` (client component): it scrolls only
   inside the portfolio, so in the editor the preview moves and the editor page stays.
   `MobileMenu` is the phone menu (closes on Escape, outside click, or choosing a link).
+  `HeaderNav` (client) also marks the section you are reading with `aria-current="location"`:
+  on scroll it picks the last section above a line under the header, and it finds the
+  scrolling box itself (the window on the public page, the preview box in the editor).
+- **Projects:** Minimal is a ruled list, Modern is cards (the first one wide when the count is
+  odd) and Creative is tiles (the first one coloured). Only the first 6 (or 7) show at first;
+  the rest are behind a plain `<details>` "Show more projects" button, so a long list does not
+  make the page endless. A project without a picture gets a cover: a gradient, one of four
+  patterns, its first tag and its number.
 - **Look and motion** (`globals.css`, the `pf-*` classes): frosted header, soft
   colour behind the hero, covers for projects without a picture, the sliding skills
-  strip. Scroll animations are CSS only and are skipped for people who turned off animations.
+  strip, a thin progress line under the header. Scroll animations are CSS only and are skipped for people who turned off animations.
 - **Own colours:** a portfolio's light/dark mode and accent colour are chosen by
   its owner, not by the visitor. So templates use `pf-*` colours
   (`bg-pf-bg`, `text-pf-accent-text`…) that read CSS variables set on the
@@ -233,6 +241,17 @@ RateLimit            (contact form, uploads, view counting, testimonial form)
 - **Empty sections hide themselves**, so a new portfolio never shows blank headings.
 - **Who can see `/u/[username]`:** everyone if published and not private; the owner
   always (with a banner); anyone else gets a 404, so nobody learns a draft exists.
+
+### The home page
+
+`app/page.tsx` only fetches the session, the language and the showcase list and puts the
+sections in order; each section is a component in `components/landing` (`hero`, `stats`, `steps`,
+`templates-section`, `portfolio-showcase`, `features`, `faq`, `team-section`, `closing-cta`,
+`site-header`, `site-footer`). All text comes from `landing` in `lib/i18n.ts`, in English and
+Bangla. The templates band, the closing panel and the footer share a dark "ink" colour
+(`bg-ink`, `lib/` tokens in `globals.css`), so they look the same in light and dark mode.
+`template-stage.tsx` is the only client part of the band: the three REAL templates are drawn
+on the server and it just shows one at a time.
 
 ### Portfolio cards on the home page
 

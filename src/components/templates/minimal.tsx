@@ -5,7 +5,7 @@
  */
 import { MapPinIcon } from "lucide-react";
 import { PersonName } from "@/components/person-name";
-import { BackToTop, FooterNote, HeaderNav, HeroActions, footerLinks, headerLinks, indexLabel, resumeHref } from "./chrome";
+import { BackToTop, FooterNote, HeaderNav, HeroActions, footerLinks, formatNumber, headerLinks, indexLabel, profileStats, resumeHref } from "./chrome";
 import { MobileMenu } from "./mobile-menu";
 import { SectionLink } from "./section-link";
 import { PortfolioAvatar, SectionBody, SocialLinks, templateText, visibleSections, type TemplateProps } from "./shared";
@@ -18,6 +18,7 @@ export function MinimalTemplate(props: TemplateProps) {
   const sections = visibleSections(props);
   const links = headerLinks(props);
   const resume = resumeHref(props.username);
+  const stats = profileStats(props);
 
   return (
     <div className="flex flex-1 flex-col">
@@ -32,7 +33,7 @@ export function MinimalTemplate(props: TemplateProps) {
             links={links}
             label={t.portfolio.sectionsLabel}
             className="hidden @2xl:block"
-            linkClassName="text-pf-muted hover:bg-pf-card hover:text-pf-fg"
+            linkClassName="text-pf-muted hover:bg-pf-card hover:text-pf-fg aria-[current=location]:bg-pf-card aria-[current=location]:text-pf-fg"
           />
           <MobileMenu links={footerLinks(props)} label={t.portfolio.menu} className="@2xl:hidden" />
         </div>
@@ -66,6 +67,18 @@ export function MinimalTemplate(props: TemplateProps) {
               <HeroActions {...props} primary="ink" secondary="outline" />
               <SocialLinks socials={socials} className="mt-6 -ml-2" />
             </div>
+
+            {/* A few real numbers, set like the details line of a printed CV */}
+            {stats.length > 0 && (
+              <dl data-hero className="mt-12 flex flex-wrap gap-x-10 gap-y-4 border-t border-pf-border pt-6" style={delay(300)}>
+                {stats.map((stat) => (
+                  <div key={stat.key} className="flex flex-col-reverse">
+                    <dt className="text-sm text-pf-muted">{stat.label}</dt>
+                    <dd className="font-heading text-2xl font-semibold tabular-nums">{formatNumber(stat.value, language)}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </div>
 
           {/* Sections, numbered */}

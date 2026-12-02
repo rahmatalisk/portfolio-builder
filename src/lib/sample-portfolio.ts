@@ -35,7 +35,7 @@ export const SAMPLE_PORTFOLIO: PortfolioContent = {
       school: "University of South Asia",
       start: "2022",
       end: "2026",
-      description: "Final-year project: Portfolio Builder.",
+      description: "Group project: Portfolio Builder.",
     },
   ],
   projects: [

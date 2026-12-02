@@ -72,7 +72,7 @@ export function CreativeTemplate(props: TemplateProps) {
               links={links}
               label={t.portfolio.sectionsLabel}
               className="hidden @3xl:block"
-              linkClassName="text-pf-muted hover:text-pf-accent-text"
+              linkClassName="text-pf-muted hover:text-pf-accent-text aria-[current=location]:bg-pf-accent/10 aria-[current=location]:text-pf-accent-text"
             />
             <ContactAction {...props} variant="outline" className="hidden py-2 @xl:inline-flex" />
             <MobileMenu links={footerLinks(props)} label={t.portfolio.menu} className="@3xl:hidden" />

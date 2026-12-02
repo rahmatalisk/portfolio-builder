@@ -54,7 +54,7 @@ export function ModernTemplate(props: TemplateProps) {
             links={links}
             label={t.portfolio.sectionsLabel}
             className="hidden rounded-full border border-pf-border bg-pf-card/60 p-1 @3xl:block"
-            linkClassName="text-pf-muted hover:bg-pf-bg hover:text-pf-fg"
+            linkClassName="text-pf-muted hover:bg-pf-bg hover:text-pf-fg aria-[current=location]:bg-pf-accent aria-[current=location]:text-pf-on-accent aria-[current=location]:hover:bg-pf-accent aria-[current=location]:hover:text-pf-on-accent"
           />
 
           <div className="flex items-center gap-2">

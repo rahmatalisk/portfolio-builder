@@ -160,33 +160,8 @@ export function HeroActions({
 /* Header + footer pieces                                              */
 /* ------------------------------------------------------------------ */
 
-/** Header links on a wide screen. Hidden below the width where the menu button takes over. */
-export function HeaderNav({
-  links,
-  label,
-  className,
-  linkClassName,
-}: {
-  links: { key: string; label: string }[];
-  label: string;
-  className?: string;
-  linkClassName?: string;
-}) {
-  if (links.length === 0) return null;
-  return (
-    <nav aria-label={label} className={className}>
-      <ul className="flex items-center gap-1">
-        {links.map((link) => (
-          <li key={link.key}>
-            <SectionLink target={link.key} className={cn("block rounded-full px-3 py-1.5 text-sm transition-colors", linkClassName)}>
-              {link.label}
-            </SectionLink>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
+/** Header links on a wide screen. They mark the section you are reading (see header-nav.tsx). */
+export { HeaderNav } from "./header-nav";
 
 /** "© 2026 Name. All rights reserved." and "Made with Portfolio Builder". */
 export function FooterNote({ data, username, className }: Pick<TemplateProps, "data" | "username"> & { className?: string }) {
