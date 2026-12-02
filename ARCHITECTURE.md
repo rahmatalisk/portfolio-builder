@@ -48,7 +48,7 @@ portfolio-builder/
 │   │   ├── admin/page.tsx            # Admin panel (admin role only)
 │   │   ├── u/[username]/             # PUBLIC portfolio
 │   │   │   ├── page.tsx              # The portfolio itself (3 templates)
-│   │   │   ├── opengraph-image.tsx   # Auto-generated social share image
+│   │   │   ├── opengraph-image.tsx   # Auto-generated social share image (name, headline, skills)
 │   │   │   └── blog/…                # Public blog list + post
 │   │   ├── testimonial/[token]/page.tsx  # Testimonial request form
 │   │   └── api/
@@ -306,6 +306,7 @@ Public page ──► <AnalyticsTracker> (client, renders nothing)
 |-------|------|--------------|
 | Title + description | `u/[username]/page.tsx` → `generateMetadata` | Name and headline in Google results |
 | Share image | `u/[username]/opengraph-image.tsx` | 1200×630 PNG with name, headline, skills, accent colour |
+| Share image of the site | `app/opengraph-image.jpg` (+ `.alt.txt`) | A real 1200×630 screenshot of the home page (header + hero), shown when the home link is shared on WhatsApp, Facebook, etc. It is a picture, so it does not change by itself: take it again after a big change to the header or hero (open the live home page in a 1200×630 window, signed out, English, light theme) and keep the file under about 300 KB, because WhatsApp skips bigger previews |
 | Structured data | JSON-LD `Person` in the same page | Tells Google the page is about a person |
 | Sitemap | `app/sitemap.ts` → `/sitemap.xml` | Lists every public portfolio |
 | Robots | `app/robots.ts` → `/robots.txt` | Keeps `/dashboard`, `/admin`, `/api` out of search |
