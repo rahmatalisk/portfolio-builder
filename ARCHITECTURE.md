@@ -153,7 +153,7 @@ RateLimit            (contact form, uploads, view counting, testimonial form)
 
 | URL | Who | What |
 |-----|-----|------|
-| `/` | everyone | Landing: live preview, real template gallery, FAQ, EN / বাংলা |
+| `/` | everyone | Landing: live preview, real template gallery, cards of published portfolios (`lib/showcase.ts`), FAQ, EN / বাংলা |
 | `/signup`, `/login` | guests | Email/password, Google, GitHub. After sign-up a "check your inbox" screen with a resend button |
 | `/forgot-password`, `/reset-password` | guests | Password reset by email |
 | `/dashboard` | users | Score + tips, quick stats, QR code, share link |
@@ -212,7 +212,17 @@ RateLimit            (contact form, uploads, view counting, testimonial form)
 
 - `PortfolioView` picks `MinimalTemplate`, `ModernTemplate` or `CreativeTemplate`.
 - All three share section blocks from `templates/shared.tsx`; they differ in the
-  header, layout and a `variant` that styles the same data differently.
+  layout and a `variant` that styles the same data differently.
+- **Each template is a whole website**: a sticky header (name, section links, a
+  "Get in touch" button, a menu button on small screens), a hero, the sections
+  and a footer. The editor preview shows all of it. The shared header/footer
+  pieces (buttons, links, stats, copyright line) live in `templates/chrome.tsx`.
+- **Links between sections** use `SectionLink` (client component): it scrolls only
+  inside the portfolio, so in the editor the preview moves and the editor page stays.
+  `MobileMenu` is the phone menu (closes on Escape, outside click, or choosing a link).
+- **Look and motion** (`globals.css`, the `pf-*` classes): frosted header, soft
+  colour behind the hero, covers for projects without a picture, the sliding skills
+  strip. Scroll animations are CSS only and are skipped for people who turned off animations.
 - **Own colours:** a portfolio's light/dark mode and accent colour are chosen by
   its owner, not by the visitor. So templates use `pf-*` colours
   (`bg-pf-bg`, `text-pf-accent-text`…) that read CSS variables set on the
@@ -223,6 +233,15 @@ RateLimit            (contact form, uploads, view counting, testimonial form)
 - **Empty sections hide themselves**, so a new portfolio never shows blank headings.
 - **Who can see `/u/[username]`:** everyone if published and not private; the owner
   always (with a banner); anyone else gets a 404, so nobody learns a draft exists.
+
+### Portfolio cards on the home page
+
+`lib/showcase.ts` returns the newest published, non-private portfolios of users who are not
+banned (the same rule as the sitemap). The home page draws each one with the REAL template,
+scaled down (`components/landing/portfolio-showcase.tsx`); a card shows no email or phone
+number, and the whole card is one link to `/u/name`. The list is kept for one minute, gives up
+after 2.5 seconds, and the section simply disappears when there is nothing to show, so the
+home page never breaks because of it.
 
 ## 8. Contact form
 

@@ -4,20 +4,23 @@ import { Logo } from "@/components/logo";
 import { LanguageToggle } from "@/components/language-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { HeroPreview } from "@/components/landing/hero-preview";
+import { PortfolioShowcase } from "@/components/landing/portfolio-showcase";
+import { TeamGrid } from "@/components/landing/team-grid";
 import { TemplateGallery } from "@/components/landing/template-gallery";
 import { Splash } from "@/components/landing/splash";
 import { buttonVariants } from "@/components/ui/button";
 import { getDictionary } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import { getShowcasePortfolios } from "@/lib/showcase";
 import { getSession } from "@/lib/session";
-import { initials, TEAM } from "@/lib/team";
+import { TEAM } from "@/lib/team";
 import { cn } from "@/lib/utils";
 
 // One icon per feature group (Build / Share / Grow).
 const GROUP_ICONS = [PencilRulerIcon, Share2Icon, TrendingUpIcon];
 
 export default async function HomePage() {
-  const [session, lang] = await Promise.all([getSession(), getLang()]);
+  const [session, lang, portfolios] = await Promise.all([getSession(), getLang(), getShowcasePortfolios()]);
   const t = getDictionary(lang).landing;
   const ctaHref = session ? "/dashboard" : "/signup";
 
@@ -39,6 +42,9 @@ export default async function HomePage() {
           <Logo />
           <nav aria-label="Sections" className="hidden items-center gap-6 text-sm text-muted-foreground lg:flex">
             <a href="#templates" className="nav-link hover:text-foreground">{t.navTemplates}</a>
+            {portfolios.length > 0 && (
+              <a href="#portfolios" className="nav-link hover:text-foreground">{t.navPortfolios}</a>
+            )}
             <a href="#features" className="nav-link hover:text-foreground">{t.navFeatures}</a>
             <a href="#faq" className="nav-link hover:text-foreground">{t.navFaq}</a>
             <a href="#team" className="nav-link hover:text-foreground">{t.navTeam}</a>
@@ -125,8 +131,21 @@ export default async function HomePage() {
           <TemplateGallery />
         </section>
 
+        {/* ---------- Portfolios people built here (hidden until someone has published one) ---------- */}
+        {portfolios.length > 0 && (
+          <section id="portfolios" className="border-y bg-card">
+            <div className="mx-auto w-full max-w-6xl px-6 py-20">
+              <div className="reveal mb-12 grid max-w-2xl gap-3">
+                <h2 className="text-2xl font-semibold tracking-tight sm:text-[1.75rem]">{t.portfoliosTitle}</h2>
+                <p className="text-base text-muted-foreground sm:text-lg">{t.portfoliosBody}</p>
+              </div>
+              <PortfolioShowcase portfolios={portfolios} viewLabel={t.portfoliosView} />
+            </div>
+          </section>
+        )}
+
         {/* ---------- Everything included ---------- */}
-        <section id="features" className="border-y bg-card">
+        <section id="features">
           <div className="mx-auto w-full max-w-6xl px-6 py-20">
             <h2 className="reveal max-w-xl text-2xl font-semibold tracking-tight sm:text-[1.75rem]">{t.featuresTitle}</h2>
             <div className="mt-12 grid gap-12 md:grid-cols-3">
@@ -177,25 +196,7 @@ export default async function HomePage() {
             <h2 className="text-2xl font-semibold tracking-tight sm:text-[1.75rem]">{t.teamTitle}</h2>
             <p className="text-base text-muted-foreground sm:text-lg">{t.teamBody}</p>
           </div>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {TEAM.map((member, i) => (
-              <li
-                key={member.name}
-                className="reveal flex items-center gap-3 rounded-2xl border bg-card p-4 transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg"
-                style={{ "--order": i % 4 } as React.CSSProperties}
-              >
-                <span
-                  className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 font-heading font-semibold text-primary"
-                  aria-hidden="true"
-                >
-                  {initials(member.name)}
-                </span>
-                <span className="min-w-0 font-medium" lang="en">
-                  {member.name}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <TeamGrid members={TEAM} lang={lang} />
         </section>
 
         {/* ---------- Closing call to action ---------- */}

@@ -88,7 +88,8 @@ export default async function PublicPortfolioPage({ params }: PageProps<"/u/[use
           <AnalyticsTracker username={portfolio.username} />
         </>
       ) : (
-        <div className="sticky top-0 z-40 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-primary px-4 py-2.5 text-center text-sm text-primary-foreground">
+        // Not sticky: the portfolio's own header sticks to the top of the screen.
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-primary px-4 py-2.5 text-center text-sm text-primary-foreground">
           <EyeOffIcon className="size-4" />
           <span>
             Only you can see this page.{" "}
@@ -105,7 +106,6 @@ export default async function PublicPortfolioPage({ params }: PageProps<"/u/[use
         testimonials={testimonials}
         posts={posts}
         username={isPublic ? portfolio.username : undefined}
-        showFooter
         // "pf-motion": sections slide in while scrolling (globals.css).
         className="pf-motion flex-1"
       />

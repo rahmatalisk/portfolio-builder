@@ -36,9 +36,9 @@ export const TEMPLATES = ["minimal", "modern", "creative"] as const;
 export type TemplateId = (typeof TEMPLATES)[number];
 
 export const TEMPLATE_INFO: Record<TemplateId, { name: string; description: string }> = {
-  minimal: { name: "Minimal", description: "One calm column. Lets your words lead." },
-  modern: { name: "Modern", description: "Colour banner, side panel with contact details." },
-  creative: { name: "Creative", description: "Huge name, bold project tiles." },
+  minimal: { name: "Minimal", description: "Calm, editorial column with a clean header and footer." },
+  modern: { name: "Modern", description: "Frosted header, colourful hero, number tiles and a details panel." },
+  creative: { name: "Creative", description: "Huge name, sliding skills strip and a bold footer." },
 };
 
 export const THEMES = ["light", "dark"] as const;

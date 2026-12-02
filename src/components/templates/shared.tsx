@@ -7,7 +7,7 @@
  * AND inside the narrow live preview of the editor.
  */
 import Image from "next/image";
-import { ArrowRightIcon, ArrowUpRightIcon, GlobeIcon, MailIcon, MapPinIcon, PhoneIcon } from "lucide-react";
+import { ArrowRightIcon, ArrowUpRightIcon, AwardIcon, GlobeIcon, MailIcon, MapPinIcon, PhoneIcon, QuoteIcon } from "lucide-react";
 import { FacebookIcon, GitHubIcon, LinkedInIcon, XIcon } from "@/components/icons";
 import Link from "next/link";
 import { getDictionary, type Dictionary } from "@/lib/i18n";
@@ -99,7 +99,16 @@ const SOCIALS = [
   { key: "website", label: "Website", Icon: GlobeIcon },
 ] as const;
 
-export function SocialLinks({ socials, className }: { socials: PortfolioContent["socials"]; className?: string }) {
+export function SocialLinks({
+  socials,
+  className,
+  linkClassName,
+}: {
+  socials: PortfolioContent["socials"];
+  className?: string;
+  /** Replaces the default colours of each round link. */
+  linkClassName?: string;
+}) {
   const links = SOCIALS.filter((s) => socials[s.key]);
   if (links.length === 0) return null;
 
@@ -113,7 +122,10 @@ export function SocialLinks({ socials, className }: { socials: PortfolioContent[
             rel="noopener noreferrer"
             aria-label={label}
             title={label}
-            className="flex size-9 items-center justify-center rounded-full text-pf-muted transition-colors hover:bg-pf-card hover:text-pf-fg"
+            className={cn(
+              "flex size-9 items-center justify-center rounded-full transition-all duration-200 hover:-translate-y-0.5",
+              linkClassName ?? "text-pf-muted hover:bg-pf-card hover:text-pf-fg",
+            )}
           >
             <Icon className="size-[18px]" />
           </a>
@@ -215,19 +227,26 @@ export function SectionBody({
       return <BlogList posts={posts.slice(0, 3)} username={username} language={data.language} allPostsLabel={t.allPosts} />;
 
     case "about":
-      return <Paragraphs text={data.profile.bio} className={cn(variant === "creative" && "text-lg @3xl:text-xl")} />;
+      return (
+        <Paragraphs
+          text={data.profile.bio}
+          className={variant === "creative" ? "text-lg @3xl:text-xl" : "text-[17px] leading-8 text-pf-fg/85"}
+        />
+      );
 
     case "skills":
       return variant === "creative" ? (
         <p className="font-heading text-2xl leading-snug font-medium @3xl:text-3xl">{data.skills.join("  /  ")}</p>
       ) : (
-        <ul className="flex flex-wrap gap-2">
+        <ul className="flex flex-wrap gap-2.5">
           {data.skills.map((skill) => (
             <li
               key={skill}
               className={cn(
-                "rounded-full px-3 py-1 text-sm",
-                variant === "modern" ? "bg-pf-accent/12 text-pf-accent-text" : "border border-pf-border",
+                "rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
+                variant === "modern"
+                  ? "border border-pf-accent/20 bg-pf-accent/10 text-pf-accent-text hover:bg-pf-accent/18"
+                  : "border border-pf-border hover:border-pf-fg/40 hover:bg-pf-card",
               )}
             >
               {skill}
@@ -239,7 +258,7 @@ export function SectionBody({
     case "experience":
       return (
         <Timeline
-          line={variant === "modern"}
+          variant={variant}
           items={data.experience.map((e) => ({
             id: e.id,
             title: e.role,
@@ -253,7 +272,7 @@ export function SectionBody({
     case "education":
       return (
         <Timeline
-          line={variant === "modern"}
+          variant={variant}
           items={data.education.map((e) => ({
             id: e.id,
             title: e.degree,
@@ -271,14 +290,25 @@ export function SectionBody({
       return (
         <ul className="grid gap-3 @2xl:grid-cols-2">
           {data.certificates.map((c) => (
-            <li key={c.id} className="rounded-xl border border-pf-border p-4">
-              <p className="font-medium">{c.title}</p>
-              <p className="text-sm text-pf-muted">{[c.issuer, c.year].filter(Boolean).join(", ")}</p>
-              {c.url && (
-                <a href={c.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-pf-accent-text hover:underline">
-                  {t.viewCertificate} <ArrowUpRightIcon className="size-4" />
-                </a>
+            <li
+              key={c.id}
+              className={cn(
+                "flex gap-4 rounded-2xl p-5 transition-all duration-200 hover:-translate-y-0.5",
+                variant === "creative" ? "bg-pf-card" : "border border-pf-border hover:border-pf-accent/40",
               )}
+            >
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-pf-accent/12 text-pf-accent-text">
+                <AwardIcon className="size-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="font-semibold">{c.title}</p>
+                <p className="text-sm text-pf-muted">{[c.issuer, c.year].filter(Boolean).join(", ")}</p>
+                {c.url && (
+                  <a href={c.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-pf-accent-text hover:underline">
+                    {t.viewCertificate} <ArrowUpRightIcon className="size-4" />
+                  </a>
+                )}
+              </div>
             </li>
           ))}
         </ul>
@@ -288,11 +318,15 @@ export function SectionBody({
       return (
         <div className="grid gap-4 @2xl:grid-cols-2">
           {testimonials.map((item) => (
-            <figure key={item.id} className="grid gap-3 rounded-xl bg-pf-card p-5">
-              <blockquote className="leading-relaxed">“{item.message}”</blockquote>
-              <figcaption className="text-sm">
-                <span className="font-medium">{item.name}</span>
-                {item.role && <span className="text-pf-muted">, {item.role}</span>}
+            <figure key={item.id} className="relative grid content-start gap-4 rounded-2xl bg-pf-card p-6">
+              <QuoteIcon className="size-7 text-pf-accent-text/50" aria-hidden="true" />
+              <blockquote className="leading-relaxed">{item.message}</blockquote>
+              <figcaption className="flex items-center gap-3 text-sm">
+                <PortfolioAvatar src="" name={item.name} className="size-9 rounded-full text-xs" />
+                <span>
+                  <span className="block font-semibold">{item.name}</span>
+                  {item.role && <span className="block text-pf-muted">{item.role}</span>}
+                </span>
               </figcaption>
             </figure>
           ))}
@@ -306,15 +340,52 @@ export function SectionBody({
 
 type TimelineItem = { id: string; title: string; subtitle: string; period: string; description: string };
 
-function Timeline({ items, line }: { items: TimelineItem[]; line: boolean }) {
+function Timeline({ items, variant }: { items: TimelineItem[]; variant: TemplateId }) {
+  // Modern: a line with dots, and the dates as small pills.
+  if (variant === "modern") {
+    return (
+      <ol className="grid gap-9 border-l-2 border-pf-border pl-7">
+        {items.map((item) => (
+          <li key={item.id} className="relative grid gap-1.5">
+            <span className="absolute top-2 -left-9 size-3.5 rounded-full border-[3px] border-pf-bg bg-pf-accent ring-4 ring-pf-accent/15" />
+            {item.period && (
+              <p className="w-fit rounded-full bg-pf-accent/10 px-2.5 py-0.5 text-xs font-medium text-pf-accent-text">{item.period}</p>
+            )}
+            <p className="text-lg font-semibold">{item.title}</p>
+            <p className="text-pf-muted">{item.subtitle}</p>
+            {item.description && <Paragraphs text={item.description} className="mt-2 text-[15px] text-pf-fg/80" />}
+          </li>
+        ))}
+      </ol>
+    );
+  }
+
+  // Minimal: like a resume, the date on the right of the title.
+  if (variant === "minimal") {
+    return (
+      <ol className="grid gap-9">
+        {items.map((item) => (
+          <li key={item.id} className="grid gap-1">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-0.5">
+              <p className="text-lg font-semibold">{item.title}</p>
+              <p className="text-sm text-pf-muted tabular-nums">{item.period}</p>
+            </div>
+            <p className="text-pf-muted">{item.subtitle}</p>
+            {item.description && <Paragraphs text={item.description} className="mt-2 text-[15px] text-pf-fg/80" />}
+          </li>
+        ))}
+      </ol>
+    );
+  }
+
+  // Creative: dates in their own column.
   return (
-    <ol className={cn("grid gap-8", line && "border-l-2 border-pf-border pl-6")}>
+    <ol className="grid gap-8">
       {items.map((item) => (
-        <li key={item.id} className="relative grid gap-1 @2xl:grid-cols-[9rem_1fr] @2xl:gap-6">
-          {line && <span className="absolute top-1.5 -left-[31px] size-3 rounded-full border-2 border-pf-bg bg-pf-accent" />}
-          <p className="text-sm text-pf-muted @2xl:pt-0.5">{item.period}</p>
+        <li key={item.id} className="grid gap-1 @2xl:grid-cols-[9rem_1fr] @2xl:gap-6">
+          <p className="text-sm text-pf-muted @2xl:pt-1">{item.period}</p>
           <div className="grid gap-1">
-            <p className="font-semibold">{item.title}</p>
+            <p className="text-lg font-semibold">{item.title}</p>
             <p className="text-pf-muted">{item.subtitle}</p>
             {item.description && <Paragraphs text={item.description} className="mt-2 text-[15px]" />}
           </div>
@@ -324,25 +395,58 @@ function Timeline({ items, line }: { items: TimelineItem[]; line: boolean }) {
   );
 }
 
+/** A project picture. Zooms slowly when the card (`group`) is hovered. */
 function ProjectImage({ project, className }: { project: ProjectItem; className?: string }) {
   if (!project.imageUrl) return null;
   return (
     <div className={cn("relative aspect-video overflow-hidden bg-pf-card", className)}>
-      <Image src={project.imageUrl} alt={project.title} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+      <Image
+        src={project.imageUrl}
+        alt={project.title}
+        fill
+        sizes="(min-width: 768px) 50vw, 100vw"
+        className="object-cover transition-transform duration-500 group-hover:scale-105"
+      />
+    </div>
+  );
+}
+
+/** Without a picture, a project gets a coloured cover with its initials. */
+function ProjectCover({ project, index, className }: { project: ProjectItem; index: number; className?: string }) {
+  if (project.imageUrl) return <ProjectImage project={project} className={className} />;
+
+  const initials = project.title
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => Array.from(word)[0]!.toUpperCase())
+    .join("");
+
+  return (
+    <div
+      className={cn("pf-cover relative flex aspect-video items-center justify-center overflow-hidden", className)}
+      style={{ "--angle": `${(135 + index * 55) % 360}deg` } as React.CSSProperties}
+      aria-hidden="true"
+    >
+      <span className="absolute -top-10 -right-10 size-40 rounded-full bg-pf-on-accent/10" />
+      <span className="absolute -bottom-14 -left-8 size-36 rounded-full bg-pf-on-accent/8" />
+      <span className="relative font-heading text-5xl font-bold text-pf-on-accent/90 transition-transform duration-500 group-hover:scale-110">
+        {initials || "·"}
+      </span>
     </div>
   );
 }
 
 function Projects({ projects, variant, t }: { projects: ProjectItem[]; variant: TemplateId; t: Dictionary["portfolio"] }) {
-  // Minimal: a simple list.
+  // Minimal: a simple, airy list.
   if (variant === "minimal") {
     return (
-      <ul className="grid gap-10">
+      <ul className="grid gap-12">
         {projects.map((p) => (
-          <li key={p.id} className="grid gap-3">
-            <ProjectImage project={p} className="rounded-xl" />
-            <p className="text-lg font-semibold">{p.title}</p>
-            {p.description && <Paragraphs text={p.description} className="text-pf-fg/85" />}
+          <li key={p.id} className="group grid gap-3">
+            <ProjectImage project={p} className="rounded-2xl" />
+            <p className="text-xl font-semibold tracking-tight">{p.title}</p>
+            {p.description && <Paragraphs text={p.description} className="text-pf-fg/80" />}
             <Tags tags={p.tags} />
             <ProjectLinks project={p} t={t} />
           </li>
@@ -351,16 +455,19 @@ function Projects({ projects, variant, t }: { projects: ProjectItem[]; variant: 
     );
   }
 
-  // Modern: cards in two columns.
+  // Modern: cards with a cover, two columns.
   if (variant === "modern") {
     return (
-      <ul className="grid gap-5 @2xl:grid-cols-2">
-        {projects.map((p) => (
-          <li key={p.id} className="flex flex-col overflow-hidden rounded-2xl border border-pf-border bg-pf-bg">
-            <ProjectImage project={p} />
-            <div className="flex flex-1 flex-col gap-3 p-5">
-              <p className="text-lg font-semibold">{p.title}</p>
-              {p.description && <p className="line-clamp-4 text-[15px] leading-relaxed text-pf-muted">{p.description}</p>}
+      <ul className="grid gap-6 @2xl:grid-cols-2">
+        {projects.map((p, i) => (
+          <li
+            key={p.id}
+            className="group flex flex-col overflow-hidden rounded-3xl border border-pf-border bg-pf-bg transition-all duration-300 hover:-translate-y-1 hover:border-pf-accent/40 hover:shadow-[0_24px_48px_-28px_var(--pf-accent)]"
+          >
+            <ProjectCover project={p} index={i} />
+            <div className="flex flex-1 flex-col gap-3 p-6">
+              <p className="text-xl font-semibold tracking-tight">{p.title}</p>
+              {p.description && <p className="line-clamp-4 leading-relaxed text-pf-muted">{p.description}</p>}
               <Tags tags={p.tags} />
               {(p.liveUrl || p.repoUrl) && (
                 <div className="mt-auto pt-2">
@@ -381,11 +488,11 @@ function Projects({ projects, variant, t }: { projects: ProjectItem[]; variant: 
         <li
           key={p.id}
           className={cn(
-            "flex flex-col gap-4 overflow-hidden rounded-2xl p-6",
+            "group flex flex-col gap-4 overflow-hidden rounded-3xl p-7 transition-transform duration-300 hover:-translate-y-1",
             i === 0 ? "bg-pf-accent text-pf-on-accent @2xl:col-span-2" : "bg-pf-card",
           )}
         >
-          <ProjectImage project={p} className="-mx-6 -mt-6" />
+          <ProjectImage project={p} className="-mx-7 -mt-7" />
           <p className="font-heading text-2xl font-semibold @3xl:text-3xl">{p.title}</p>
           {p.description && <p className="leading-relaxed opacity-85">{p.description}</p>}
           {p.tags.length > 0 && <p className="text-sm opacity-70">{p.tags.join(" / ")}</p>}

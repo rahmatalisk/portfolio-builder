@@ -7,7 +7,24 @@
  */
 export const TEAM_NAME = "Group A";
 
-export const TEAM = [
+/** Text in both languages of the site (the home page has an EN | বাংলা switch). */
+type Localized<T> = { en: T; bn: T };
+
+export type TeamMember = {
+  name: string;
+  studentId: string;
+  /**
+   * What this person built. Both are optional; a card with neither shows only the
+   * name. Fill them in here, on the member's own line, in English and Bangla:
+   *   role: { en: "Backend", bn: "ব্যাকএন্ড" },
+   *   work: { en: ["Login and sign-up", "Admin panel"], bn: ["লগইন ও সাইন-আপ", "অ্যাডমিন প্যানেল"] },
+   * Keep `work` to 2–4 short items.
+   */
+  role?: Localized<string>;
+  work?: Localized<string[]>;
+};
+
+export const TEAM: TeamMember[] = [
   { name: "Rahmat Ali", studentId: "261-0322-006" },
   { name: "Md. Eleous", studentId: "261-0030-028" },
   { name: "Md. Masfiqur Rahman", studentId: "261-0167-028" },

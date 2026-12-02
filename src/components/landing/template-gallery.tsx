@@ -21,7 +21,7 @@ export function TemplateGallery() {
   return (
     <ul className="grid grid-cols-[repeat(auto-fit,320px)] justify-center gap-8">
       {CARDS.map(({ template, theme, accent }, i) => (
-        <li key={template} className="reveal group grid gap-4" style={{ "--order": i } as React.CSSProperties}>
+        <li key={template} className="reveal group grid content-start gap-4" style={{ "--order": i } as React.CSSProperties}>
           {/* `inert` + aria-hidden: the mini page is only a picture, not clickable. */}
           <div
             className="relative h-[240px] w-[320px] overflow-hidden rounded-2xl border bg-card shadow-[0_24px_48px_-32px_rgb(16_36_29/0.5)] transition-all duration-300 group-hover:-translate-y-2 group-hover:border-primary/50 group-hover:shadow-[0_32px_56px_-28px_rgb(16_36_29/0.65)]"

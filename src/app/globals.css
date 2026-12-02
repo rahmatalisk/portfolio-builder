@@ -301,7 +301,7 @@
 
   /* Entrance on page load. `--delay` staggers neighbouring items. */
   .rise,
-  .pf-motion header {
+  .pf-motion [data-hero] {
     animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
     animation-delay: var(--delay, 0ms);
   }
@@ -322,6 +322,114 @@
       animation-timeline: view();
       animation-range: entry calc(var(--order, 0) * 30px) entry min(100%, calc(180px + var(--order, 0) * 30px));
     }
+  }
+}
+
+/*
+ * Public portfolio decorations (components/templates).
+ * Colours come from the --pf-* variables of the portfolio, never the app theme.
+ */
+
+/* Header: a frosted bar. Where the browser supports it, it is clear at the
+   very top and turns frosted while you scroll (scroll-linked, no JavaScript). */
+.pf-header {
+  background: color-mix(in oklab, var(--pf-bg) 82%, transparent);
+  backdrop-filter: blur(14px) saturate(1.4);
+  border-bottom: 1px solid color-mix(in oklab, var(--pf-border) 75%, transparent);
+}
+@keyframes pf-header-scroll {
+  from {
+    background: transparent;
+    backdrop-filter: blur(0px);
+    border-bottom-color: transparent;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .pf-header {
+      animation: pf-header-scroll linear both;
+      animation-timeline: scroll();
+      animation-range: 0 140px;
+    }
+  }
+}
+
+/* Soft colour behind a hero, and a faint grid that fades out. */
+.pf-glow {
+  background-image:
+    radial-gradient(44rem 24rem at 12% -8%, color-mix(in oklab, var(--pf-accent) 30%, transparent), transparent 70%),
+    radial-gradient(36rem 22rem at 98% 12%, color-mix(in oklab, var(--pf-accent) 17%, transparent), transparent 70%);
+}
+.pf-grid {
+  background-image:
+    linear-gradient(var(--pf-border) 1px, transparent 1px), linear-gradient(90deg, var(--pf-border) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 0%, #000 25%, transparent 78%);
+}
+
+/* The cover of a project that has no picture. `--angle` makes each one different. */
+.pf-cover {
+  background: linear-gradient(
+    var(--angle, 135deg),
+    color-mix(in oklab, var(--pf-accent), white 24%),
+    var(--pf-accent) 45%,
+    color-mix(in oklab, var(--pf-accent), black 30%)
+  );
+}
+
+/* Login / sign-up pages (components/auth, app/(auth)/layout.tsx) */
+.auth-glow {
+  background-image: radial-gradient(44rem 26rem at 10% -8%, color-mix(in oklab, var(--primary) 10%, transparent), transparent 70%);
+}
+.auth-panel {
+  background-image:
+    radial-gradient(44rem 30rem at 92% -6%, color-mix(in oklab, var(--primary-foreground) 20%, transparent), transparent 68%),
+    radial-gradient(38rem 30rem at -6% 106%, color-mix(in oklab, var(--primary-foreground) 12%, transparent), transparent 68%);
+}
+/* In dark mode the panel is dark and `primary` is the bright mint. */
+.dark .auth-panel {
+  background-image:
+    radial-gradient(44rem 30rem at 92% -6%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 68%),
+    radial-gradient(38rem 30rem at -6% 106%, color-mix(in oklab, var(--primary) 9%, transparent), transparent 68%);
+}
+.auth-grid {
+  background-image:
+    linear-gradient(color-mix(in oklab, currentColor 9%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, currentColor 9%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 70% at 70% 35%, #000 15%, transparent 75%);
+}
+
+/* The app keeps 5rem free under its own header for "#anchor" links. A portfolio
+   page has its own sticky header and sets the offset on each section (scroll-mt-*). */
+html:has(.pf-motion) {
+  scroll-padding-top: 0;
+}
+
+/* A strip of skills that slides by. The list is there twice, so the loop has no gap. */
+.pf-marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.pf-marquee-track {
+  display: flex;
+  width: max-content;
+}
+@keyframes pf-marquee {
+  to {
+    translate: -50% 0;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .pf-marquee-track {
+    animation: pf-marquee 38s linear infinite;
+  }
+  .pf-marquee:hover .pf-marquee-track {
+    animation-play-state: paused;
+  }
+  /* Smooth scrolling for the "#projects" style links. */
+  html:has(.pf-motion) {
+    scroll-behavior: smooth;
   }
 }
 
