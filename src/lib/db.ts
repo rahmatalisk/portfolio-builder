@@ -33,8 +33,28 @@ const cache: Cache = (globalCache.__db ??= {});
 
 /* ---------- 1. MongoDB driver client (for Better Auth) ---------- */
 
+function createMongoClient() {
+  const client = new MongoClient(uri, { maxPoolSize: 10 });
+
+  // If the very first connection fails (a network hiccup while a server starts),
+  // the driver keeps that closed connection and answers every later query with
+  // "Topology is closed" until a restart. Forgetting it makes the next query
+  // connect again. (client.close() cannot be used: a closed client stays closed.)
+  const connect = client.connect.bind(client);
+  client.connect = (async () => {
+    try {
+      return await connect();
+    } catch (error) {
+      (client as unknown as { topology?: unknown }).topology = undefined;
+      throw error;
+    }
+  }) as typeof client.connect;
+
+  return client;
+}
+
 // The driver connects lazily on the first query, so no `await` is needed here.
-cache.mongoClient ??= new MongoClient(uri, { maxPoolSize: 10 });
+cache.mongoClient ??= createMongoClient();
 
 export const mongoClient = cache.mongoClient;
 export const authDb = mongoClient.db(); // database name comes from the URI
