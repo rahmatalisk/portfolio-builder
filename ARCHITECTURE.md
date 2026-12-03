@@ -31,7 +31,7 @@ portfolio-builder/
 │   │   ├── layout.tsx                # Root layout: fonts, theme, toaster
 │   │   ├── globals.css               # Tailwind + colour tokens (light/dark)
 │   │   ├── (auth)/                   # Auth pages share one split-screen layout
-│   │   │   ├── layout.tsx
+│   │   │   ├── layout.tsx            # Right side = components/auth/auth-showcase.tsx: two placeholder windows (wireframes of landing/template-wires.tsx)
 │   │   │   ├── login/page.tsx
 │   │   │   ├── signup/page.tsx
 │   │   │   ├── forgot-password/page.tsx

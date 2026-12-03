@@ -75,8 +75,9 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Light theme */
-:root {
+/* Light theme. `.light` is for a piece of a dark page that must stay light (the sign-in side panel). */
+:root,
+.light {
   --background: #f3f6f4; /* paper */
   --foreground: #10241d; /* ink */
   --card: #ffffff;

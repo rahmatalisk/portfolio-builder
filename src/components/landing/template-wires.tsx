@@ -13,12 +13,12 @@
 import type { TemplateId } from "@/lib/portfolio-config";
 import { cn } from "@/lib/utils";
 
-const line = "block rounded-full bg-foreground/12";
+export const line = "block rounded-full bg-foreground/12";
 const strong = "block rounded-full bg-foreground/70";
 
 /** The accent of the template as a plain colour, and as a soft tint of it. */
 const solid = { background: "var(--tpl)" } as React.CSSProperties;
-const tint = (percent: number) => ({ background: `color-mix(in oklab, var(--tpl) ${percent}%, transparent)` }) as React.CSSProperties;
+export const tint = (percent: number) => ({ background: `color-mix(in oklab, var(--tpl) ${percent}%, transparent)` }) as React.CSSProperties;
 
 function MinimalWire() {
   return (
@@ -159,7 +159,7 @@ function CreativeWire() {
   );
 }
 
-const WIRES: Record<TemplateId, () => React.JSX.Element> = {
+export const WIRES: Record<TemplateId, () => React.JSX.Element> = {
   minimal: MinimalWire,
   modern: ModernWire,
   creative: CreativeWire,
