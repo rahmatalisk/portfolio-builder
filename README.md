@@ -3,7 +3,7 @@
 A full-stack web app where students and developers build a personal portfolio,
 pick a template and share it at `/u/their-name`. Built with **free services only**.
 
-**Final-year project by Group A – University of South Asia, Dhaka.**
+**Database Management course project by Group A – University of South Asia, Dhaka.**
 
 ## Team (Group A)
 
@@ -28,6 +28,9 @@ student ID and phone number. Cards are changed at **`/dashboard/team/edit`** (th
 
 > Read [ARCHITECTURE.md](ARCHITECTURE.md) for the folder structure, database
 > models, page list and the reasons behind each choice.
+>
+> **For the Database Management viva and demo:** the basic questions with answers, the ER diagram, the indexes, demo queries and
+> the questions that come up screen by screen (every answer also in Bangla) are at the end of this file: [Database questions and answers](#database-questions-and-answers-for-the-viva).
 
 ## Tech stack
 
@@ -472,3 +475,1129 @@ does not work. Test on `main` or locally.
 | `npm run build` | Build for production |
 | `npm start` | Run the production build |
 | `npm run lint` | Check the code with ESLint |
+
+## Database questions and answers (for the viva)
+
+This project is also our **Database Management** course project. Below are the basic questions a teacher is likely to ask,
+**in the viva and while we show the project**, with **short answers** that use **our own database** as the example. The collection names, fields and indexes were checked
+against the running database. Every question also has a Bangla version (**বাংলায়**) under the English answer. A printable copy is in `docs/portfolio-builder-database-qa.pdf`.
+
+- **A. Basics** (Q1–Q7)
+- **B. Our database design** (Q8–Q13)
+- **C. Indexes** (Q14–Q18)
+- **D. Queries** (Q19–Q25)
+- **E. Integrity and many users at once** (Q26–Q31)
+- **F. Security and running the database** (Q32–Q38)
+- **G. Basic theory in one line each**
+- **H. Try it yourself in `mongosh`**
+- **I. While you show the project** (Q39–Q51): the questions that come up screen by screen
+
+### A. Basics
+
+#### Q1. What is a database, and what is a DBMS?
+
+A **database** is an organised collection of data. A **DBMS** (Database Management System) is the software that stores it, answers queries, controls access and keeps the data correct when many people use it.
+
+**In our project:** the DBMS is **MongoDB**, with 13 collections, hosted on MongoDB Atlas.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** Database কী, আর DBMS কী?
+
+**উত্তর:** **Database** হলো গুছিয়ে রাখা data-র সংগ্রহ। **DBMS** হলো সেই software, যে data রাখে, query-র উত্তর দেয়, access নিয়ন্ত্রণ করে এবং অনেকে একসাথে ব্যবহার করলেও data ঠিক রাখে।
+
+**আমাদের project-এ:** DBMS হলো **MongoDB**, ১৩টি collection, MongoDB Atlas-এ hosted।
+
+</details>
+
+#### Q2. Why use a DBMS and not plain files?
+
+It gives less duplicate data, safe use by many users at once, rules (required, unique), fast search (indexes), security and backup.
+
+**In our project:** with JSON files, two people saving at once could break the file, and nothing could guarantee a unique username. A **unique index** does.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** সাধারণ file-এ না রেখে DBMS ব্যবহার করি কেন?
+
+**উত্তর:** কম duplicate data, একসাথে অনেক user-এর নিরাপদ ব্যবহার, নিয়ম (required, unique), দ্রুত search (index), নিরাপত্তা ও backup।
+
+**আমাদের project-এ:** JSON file হলে একসাথে দুজন save করলে file নষ্ট হতে পারত, আর username unique তা নিশ্চিত করা যেত না। **Unique index** সেটা নিশ্চিত করে।
+
+</details>
+
+#### Q3. Which database does this project use, and why MongoDB?
+
+**MongoDB**, a **NoSQL document database**, on **Atlas**, used through **Mongoose**. Why:
+
+- A portfolio is one nested object, so it fits **one document**, almost like the JSON the editor uses.
+- **Flexible schema:** new fields (`language`, `isPrivate`) needed no migration.
+- **Free** (Atlas M0), with the features we use: TTL indexes, aggregation, upsert.
+
+**Why not MySQL?** One portfolio would need about 7 tables and JOINs on every page. We would choose a relational database for strongly connected data, such as banking. **Trade-off:** MongoDB does not enforce foreign keys, so we keep links correct in code (Q10, Q30).
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** এই project-এ কোন database ব্যবহার করেছেন, আর MongoDB কেন?
+
+**উত্তর:** **MongoDB**, একটি **NoSQL document database**, **Atlas**-এ, **Mongoose** দিয়ে। কারণ:
+
+- একটি portfolio একটি nested object, তাই এটি **একটি document**-এ মানায়, editor-এর JSON-এর প্রায় মতোই।
+- **Flexible schema:** নতুন field (`language`, `isPrivate`) যোগ করতে migration লাগেনি।
+- **Free** (Atlas M0), আর আমাদের দরকারি feature আছে: TTL index, aggregation, upsert।
+
+**MySQL কেন নয়?** একটি portfolio-র জন্য প্রায় ৭টি table ও প্রতি page-এ JOIN লাগত। ব্যাংকের মতো ঘনিষ্ঠভাবে যুক্ত data হলে আমরা relational বেছে নিতাম। **Trade-off:** MongoDB foreign key জোর করে মানায় না, তাই link ঠিক রাখা আমাদের code-এর কাজ (Q10, Q30)।
+
+</details>
+
+#### Q4. How do SQL terms compare with MongoDB terms?
+
+| SQL | MongoDB | In our project |
+|-----|---------|----------------|
+| Table | Collection | `portfolios` |
+| Row | Document | one person's portfolio |
+| Column | Field | `username` |
+| Primary key | `_id` | `portfolios._id` |
+| Foreign key | A reference field (not enforced) | `portfolios.userId` |
+| JOIN | Embedding, or `$lookup` | projects inside the portfolio |
+| `GROUP BY` | Aggregation `$group` | analytics page |
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** SQL আর MongoDB-র terminology-তে পার্থক্য কী?
+
+**উত্তর:** Table হলো **Collection**, Row হলো **Document**, Column হলো **Field**, Primary key হলো **`_id`**, Foreign key হলো **reference field** (জোর করে মানা হয় না), JOIN-এর জায়গায় **embedding** বা `$lookup`, আর `GROUP BY`-এর জায়গায় `$group`। আমাদের `portfolios` একটি collection, একজনের portfolio একটি document, `username` একটি field।
+
+</details>
+
+#### Q5. What are a document, a collection, BSON and `_id`?
+
+- **Document:** one record, like a JSON object (up to 16 MB). **Collection:** a group of documents, like a table.
+- **BSON:** the binary JSON format MongoDB stores; it adds types such as `Date` and `ObjectId`.
+- **`_id`:** the primary key. MongoDB creates an **ObjectId** if we do not give one.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** Document, collection, BSON আর `_id` কী?
+
+**উত্তর:**
+
+- **Document:** JSON object-এর মতো একটি record (সর্বোচ্চ ১৬ MB)। **Collection:** document-এর দল, table-এর মতো।
+- **BSON:** MongoDB-র রাখা binary JSON format; এতে `Date`, `ObjectId`-এর মতো type আছে।
+- **`_id`:** primary key। না দিলে MongoDB নিজে **ObjectId** বানায়।
+
+</details>
+
+#### Q6. What are Mongoose, an ODM, a schema and a model?
+
+**Mongoose** is an **ODM** (like an ORM for SQL): it lets us use MongoDB with JavaScript objects. A **schema** lists the fields and rules (`required`, `enum`, `default`, `unique`). A **model** is built from it and reads and writes the collection (`Portfolio` works on `portfolios`). MongoDB itself has no fixed schema, so these rules live in our app.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** Mongoose, ODM, schema আর model কী?
+
+**উত্তর:** **Mongoose** একটি **ODM** (SQL-এর ORM-এর মতো): JavaScript object দিয়ে MongoDB ব্যবহার করতে দেয়। **Schema** field ও নিয়ম ঠিক করে (`required`, `enum`, `default`, `unique`)। **Model** schema থেকে তৈরি হয় এবং collection পড়ে-লেখে (`Portfolio` কাজ করে `portfolios`-এ)। MongoDB নিজে fixed schema মানে না, তাই এই নিয়ম আমাদের app-এ।
+
+</details>
+
+#### Q7. What are MongoDB Atlas and the M0 cluster?
+
+**Atlas** is MongoDB's cloud service. **M0** is its free tier: **512 MB**, no credit card. A cluster is a **replica set** (data on three servers). We connect with `MONGODB_URI`, and Atlas only accepts computers listed under **Network Access**.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** MongoDB Atlas আর M0 cluster কী?
+
+**উত্তর:** **Atlas** MongoDB-র cloud service। **M0** হলো free tier: **৫১২ MB**, credit card লাগে না। Cluster একটি **replica set** (data তিনটি server-এ)। আমরা `MONGODB_URI` দিয়ে connect করি, আর Atlas শুধু **Network Access**-এ দেওয়া computer-কে ঢুকতে দেয়।
+
+</details>
+
+### B. Our database design
+
+#### Q8. Which collections are in the database?
+
+**13 collections.** Five belong to the login library (Better Auth): `user`, `session`, `account`, `verification` and `rateLimit`. Eight are ours:
+
+| Collection | One document is |
+|------------|-----------------|
+| `portfolios` | a person's whole portfolio |
+| `posts` | a blog post |
+| `messages` | a contact-form message |
+| `testimonials` | a testimonial from a visitor |
+| `analyticsevents` | one page view or project click |
+| `aiusages` | a user's AI requests for one day |
+| `ratelimits` | a request counter for one time window |
+| `teamprofiles` | one "Meet Group A" card |
+
+Note: `rateLimit` (login library) and `ratelimits` (ours) are two different collections.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** Database-এ কোন কোন collection আছে?
+
+**উত্তর:** মোট **১৩টি**। পাঁচটি login library-র (Better Auth): `user`, `session`, `account`, `verification`, `rateLimit`। আটটি আমাদের:
+
+- `portfolios`: একজনের পুরো portfolio
+- `posts`: blog post
+- `messages`: contact form-এর message
+- `testimonials`: visitor-এর testimonial
+- `analyticsevents`: একটি view বা click
+- `aiusages`: একদিনে user-এর AI request
+- `ratelimits`: এক time window-র request counter
+- `teamprofiles`: "Meet Group A"-র card
+
+লক্ষ্য করুন: `rateLimit` (login library-র) আর `ratelimits` (আমাদের) দুটি আলাদা collection।
+
+</details>
+
+#### Q9. What does the ER diagram look like?
+
+Every collection is linked to the **user** through the `userId` field:
+
+```mermaid
+erDiagram
+    USER ||--o| PORTFOLIO : "owns"
+    USER ||--o{ POST : "writes"
+    USER ||--o{ MESSAGE : "receives"
+    USER ||--o{ TESTIMONIAL : "receives"
+    USER ||--o{ ANALYTICS_EVENT : "gets views and clicks"
+    USER ||--o{ AI_USAGE : "one row per day"
+    USER ||--o{ SESSION : "logs in with"
+    USER ||--o{ ACCOUNT : "login methods"
+
+    USER {
+        ObjectId _id PK
+        string email UK
+        string role
+        boolean banned
+    }
+    PORTFOLIO {
+        ObjectId _id PK
+        string userId FK, UK
+        string username UK
+        string status
+        array projects
+    }
+    POST {
+        ObjectId _id PK
+        string userId FK
+        string slug "unique with userId"
+    }
+    MESSAGE {
+        ObjectId _id PK
+        string userId FK
+        boolean read
+    }
+    TESTIMONIAL {
+        ObjectId _id PK
+        string userId FK
+        string status
+    }
+    ANALYTICS_EVENT {
+        ObjectId _id PK
+        string userId FK
+        string type
+        date createdAt "TTL 1 year"
+    }
+    AI_USAGE {
+        ObjectId _id PK
+        string userId FK
+        string day "unique with userId"
+        number count
+    }
+    TEAM_PROFILE {
+        ObjectId _id PK
+        string member UK
+    }
+    RATE_LIMIT {
+        string _id PK "key:windowStart"
+        number count
+        date expiresAt "TTL"
+    }
+```
+
+- **User - Portfolio: one to one** (unique index on `portfolios.userId`).
+- **User - Posts, Messages, Testimonials, Analytics events: one to many.**
+- **User - AI usage:** one row per user per day (unique index on `userId + day`).
+- **User - Session and Account: one to many.** `TeamProfile` and `RateLimit` stand alone.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** ER diagram দেখতে কেমন?
+
+**উত্তর:** সব collection `userId` দিয়ে **user**-এর সাথে যুক্ত।
+
+- **User - Portfolio: one to one** (`portfolios.userId`-এ unique index)।
+- **User - Posts, Messages, Testimonials, Analytics events: one to many।**
+- **User - AI usage:** প্রতি user-এর প্রতিদিন একটি row (`userId + day`-এ unique index)।
+- **User - Session ও Account: one to many।** `TeamProfile` ও `RateLimit` আলাদা, কারো সাথে যুক্ত নয়।
+
+</details>
+
+#### Q10. What are the primary keys and foreign keys here?
+
+- **Primary key:** `_id` in every collection. In `ratelimits` we set `_id` to `"<key>:<window start>"`, so there can only be one counter per key and time window.
+- **Foreign key:** `userId` holds the user's `_id`, but MongoDB does **not** check it. We keep it correct in our code (Q30, Q31).
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** এখানে primary key ও foreign key কোনগুলো?
+
+**উত্তর:**
+
+- **Primary key:** প্রতি collection-এর `_id`। `ratelimits`-এ আমরা `_id` দিই `"<key>:<window start>"`, তাই একই key ও time window-র জন্য একটিই counter হতে পারে।
+- **Foreign key:** `userId`-তে user-এর `_id` থাকে, কিন্তু MongoDB এটা **যাচাই করে না**। ঠিক রাখা আমাদের code-এর কাজ (Q30, Q31)।
+
+</details>
+
+#### Q11. What are embedding and referencing? Where did we use each?
+
+**Embedding** puts data **inside** the same document; **referencing** puts it in **another collection** with an id.
+
+- **Embedded** in `portfolios`: `skills`, `projects`, `experience`, `education`, `certificates`. They are read together, stay small, and save in one atomic update, with no JOIN.
+- **Separate collections:** `posts`, `messages`, `testimonials`, `analyticsevents`. They grow without limit, visitors write them, and they are used on their own.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** Embedding আর referencing কী? কোথায় কোনটা ব্যবহার করেছেন?
+
+**উত্তর:** **Embedding** মানে data **একই document-এর ভিতরে** রাখা; **referencing** মানে **আলাদা collection-এ** রেখে id রাখা।
+
+- **Embedded** (`portfolios`-এর ভিতরে): `skills`, `projects`, `experience`, `education`, `certificates`। এগুলো একসাথে পড়া হয়, ছোট থাকে, একটি atomic update-এ save হয়, JOIN লাগে না।
+- **আলাদা collection:** `posts`, `messages`, `testimonials`, `analyticsevents`। এগুলো সীমাহীন বাড়ে, visitor লেখে, আর আলাদাভাবে ব্যবহার হয়।
+
+</details>
+
+#### Q12. What is normalization, and did we normalize?
+
+**Normalization** stores each fact once: 1NF (simple values), 2NF (depends on the whole key), 3NF (no dependence between non-key columns). **Denormalization** repeats or embeds data for faster reads.
+
+**In our project:** the portfolio is denormalized on purpose (lists embedded). Account data (name, email, password) is stored once, in `user` and `account`; other collections only keep `userId`.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** Normalization কী? আপনারা কি normalize করেছেন?
+
+**উত্তর:** **Normalization** মানে প্রতিটি তথ্য **একবার** রাখা: 1NF (সরল value), 2NF (পুরো key-র উপর নির্ভর), 3NF (non-key column-দের মধ্যে নির্ভরতা নেই)। **Denormalization** মানে read দ্রুত করতে data repeat বা embed করা।
+
+**আমাদের project-এ:** portfolio ইচ্ছা করেই denormalized (list embedded)। Account-এর data (নাম, email, password) শুধু `user` ও `account`-এ একবার থাকে; অন্য collection শুধু `userId` রাখে।
+
+</details>
+
+#### Q13. How is data checked before it is saved?
+
+In **three layers:** **Zod** checks every form on the server; the **Mongoose schema** applies `required`, `enum`, `default`, `lowercase` and `trim`; **unique indexes** are the last guard, even for two requests at the same moment.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** Save করার আগে data কীভাবে যাচাই হয়?
+
+**উত্তর:** **তিন স্তরে:** **Zod** server-এ প্রতিটি form যাচাই করে; **Mongoose schema** `required`, `enum`, `default`, `lowercase`, `trim` প্রয়োগ করে; **unique index** শেষ পাহারাদার, এমনকি একই মুহূর্তের দুটি request-এও।
+
+</details>
+
+### C. Indexes
+
+#### Q14. What is an index, and why do we need it?
+
+A sorted structure (B-tree), like the index of a book. MongoDB jumps straight to a document instead of reading every one. **Cost:** extra memory and slightly slower writes, so we index only the queries we really run.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** Index কী এবং কেন দরকার?
+
+**উত্তর:** বইয়ের সূচিপত্রের মতো একটি sorted কাঠামো (B-tree)। MongoDB প্রতিটি document না পড়ে সরাসরি document-এ চলে যায়। **খরচ:** বাড়তি memory ও write একটু ধীর, তাই শুধু যে query সত্যিই চলে তার জন্য index দিই।
+
+</details>
+
+#### Q15. Which indexes does our database have?
+
+Besides the automatic `_id` index (checked in the running database):
+
+| Collection | Index | Purpose |
+|------------|-------|---------|
+| `portfolios` | `userId` (unique), `username` (unique) | one portfolio per user; unique URL; fast `/u/<username>` |
+| `posts` | `userId + slug` (unique) | no repeated slug for one user |
+| `messages`, `testimonials` | `userId` | the owner's lists |
+| `analyticsevents` | `userId + createdAt`; `createdAt` (TTL, 1 year) | recent events; old events delete themselves |
+| `aiusages` | `userId + day` (unique); `createdAt` (TTL, 7 days) | one row per user per day |
+| `ratelimits` | `expiresAt` (TTL, 0 seconds) | counters delete themselves |
+| `teamprofiles` | `member` (unique) | one card per member |
+| Better Auth | `user.email` (unique), `session.token` (unique), and others | login lookups |
+
+Mongoose creates our indexes when the app connects.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** আমাদের database-এ কোন কোন index আছে?
+
+**উত্তর:** `_id` ছাড়াও (চালু database থেকে যাচাই করা):
+
+- `portfolios`: `userId` (unique), `username` (unique)
+- `posts`: `userId + slug` (unique)
+- `messages`, `testimonials`: `userId`
+- `analyticsevents`: `userId + createdAt`; `createdAt` (TTL, ১ বছর)
+- `aiusages`: `userId + day` (unique); `createdAt` (TTL, ৭ দিন)
+- `ratelimits`: `expiresAt` (TTL, ০ সেকেন্ড)
+- `teamprofiles`: `member` (unique)
+- Better Auth: `user.email` (unique), `session.token` (unique) ইত্যাদি
+
+App connect হলে Mongoose আমাদের index নিজে বানায়।
+
+</details>
+
+#### Q16. What is a unique index, and where do we rely on it?
+
+A **unique index** refuses a second document with the same value. It is stronger than "check, then save", because two requests can pass the check together but only one can pass the index.
+
+**In our project:** `username`, `portfolios.userId`, `posts.userId + slug`, `aiusages.userId + day`. A rejected insert gives **error 11000**, which we turn into a friendly message (Q29).
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** Unique index কী, আর কোথায় এর উপর নির্ভর করি?
+
+**উত্তর:** **Unique index** একই value দিয়ে দ্বিতীয় document রাখতে দেয় না। এটা "আগে check, পরে save"-এর চেয়ে শক্তিশালী, কারণ দুটি request একসাথে check পার হতে পারে, কিন্তু index পার হতে পারে একটিই।
+
+**আমাদের project-এ:** `username`, `portfolios.userId`, `posts.userId + slug`, `aiusages.userId + day`। Insert আটকালে **error 11000** আসে, আর আমরা সেটাকে সহজ message বানাই (Q29)।
+
+</details>
+
+#### Q17. What is a compound index, and why does the order matter?
+
+An index on several fields in a fixed order. Ours on `analyticsevents` is `(userId, createdAt descending)`: it matches `userId` exactly, then reads the date range in order. It also helps queries on `userId` alone, but not on `createdAt` alone.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** Compound index কী, আর order কেন গুরুত্বপূর্ণ?
+
+**উত্তর:** নির্দিষ্ট ক্রমে একাধিক field-এর উপর index। `analyticsevents`-এ আমাদেরটা `(userId, createdAt descending)`: আগে `userId` হুবহু মেলে, তারপর তারিখের range order-এ পড়ে। এটা শুধু `userId`-র query-তেও কাজ করে, কিন্তু শুধু `createdAt`-এর query-তে করে না।
+
+</details>
+
+#### Q18. What is a TTL index?
+
+An index on a date field that makes MongoDB **delete documents automatically** after a time (checked about once a minute).
+
+**In our project:** events after 1 year, AI-usage rows after 7 days, rate-limit counters at `expiresAt`. It keeps the free 512 MB small and personal data short-lived. Our code never depends on the exact timing.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** TTL index কী?
+
+**উত্তর:** date field-এর উপর index, যা নির্দিষ্ট সময় পরে MongoDB-কে document **নিজে মুছে ফেলতে** বলে (প্রায় প্রতি মিনিটে একবার দেখা হয়)।
+
+**আমাদের project-এ:** event ১ বছর পরে, AI-usage row ৭ দিন পরে, rate-limit counter `expiresAt`-এ। এতে free ৫১২ MB ছোট থাকে, ব্যক্তিগত data বেশিদিন থাকে না। Code ঠিক সময়ের উপর নির্ভর করে না।
+
+</details>
+
+### D. Queries
+
+#### Q19. What are CRUD operations? Show examples from the project.
+
+| Operation | SQL | Our code (Mongoose) |
+|-----------|-----|---------------------|
+| Create | `INSERT` | `Message.create({ userId, name, email, message })` |
+| Read | `SELECT` | `Portfolio.findOne({ username })` |
+| Update | `UPDATE` | `Portfolio.updateOne({ userId }, { $set: { status } })` |
+| Delete | `DELETE` | `Message.deleteOne({ _id: id, userId })` |
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** CRUD operation কী? Project থেকে উদাহরণ দিন।
+
+**উত্তর:** **CRUD** = Create, Read, Update, Delete:
+
+- **Create:** `Message.create({ userId, name, email, message })` (SQL: `INSERT`)
+- **Read:** `Portfolio.findOne({ username })` (SQL: `SELECT`)
+- **Update:** `Portfolio.updateOne({ userId }, { $set: { status } })` (SQL: `UPDATE`)
+- **Delete:** `Message.deleteOne({ _id: id, userId })` (SQL: `DELETE`)
+
+</details>
+
+#### Q20. How do real queries of our app look in SQL and in MongoDB?
+
+| What the app does | SQL | MongoDB (Mongoose) |
+|-------------------|-----|--------------------|
+| Unread badge | `SELECT COUNT(*) … WHERE user_id = ? AND read = false` | `Message.countDocuments({ userId, read: false })` |
+| Home page cards | `… WHERE status = 'published' AND user_id NOT IN (…) ORDER BY updated_at DESC LIMIT 9` | `Portfolio.find({ status: "published", userId: { $nin: bannedIds } }).sort({ updatedAt: -1 }).limit(9)` |
+| Admin search, page 2 | `… WHERE name LIKE … OR email LIKE … LIMIT 25 OFFSET 25` | `{ $or: [{ name: { $regex } }, { email: { $regex } }] }` + `.skip(25).limit(25)` |
+| Is a username taken? | `SELECT 1 … WHERE username = ? AND user_id <> ?` | `Portfolio.exists({ username, userId: { $ne: user.id } })` |
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** আমাদের app-এর আসল query SQL ও MongoDB-তে কেমন?
+
+**উত্তর:**
+
+- **Unread badge:** `SELECT COUNT(*) … WHERE user_id = ? AND read = false` হলো `Message.countDocuments({ userId, read: false })`।
+- **Home page-এর card:** `ORDER BY updated_at DESC LIMIT 9` হলো `Portfolio.find({ status: "published", … }).sort({ updatedAt: -1 }).limit(9)`।
+- **Admin search:** `LIKE … OR … LIMIT 25 OFFSET 25` হলো `$or` + `$regex` + `.skip(25).limit(25)`।
+- **Username নেওয়া কি না:** `Portfolio.exists({ username, userId: { $ne: user.id } })`।
+
+</details>
+
+#### Q21. Which query operators do we use?
+
+| Operator | Meaning |
+|----------|---------|
+| `$set` | change only these fields |
+| `$inc` | add to a number, atomically (AI limit, rate limit) |
+| `$setOnInsert` | set a field only when the update creates the document |
+| `$gte`, `$gt`, `$lt` | greater or equal, greater, less |
+| `$ne`, `$nin`, `$exists` | not equal, not in a list (banned users), field exists |
+| `$or`, `$regex` | any condition matches; pattern match like `LIKE` (admin search) |
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** কোন কোন query operator ব্যবহার করেছেন?
+
+**উত্তর:** `$set` (শুধু এই field বদলাও), `$inc` (atomically যোগ করো), `$setOnInsert` (নতুন document তৈরির সময়ই শুধু বসাও), `$gte`/`$gt`/`$lt` (তুলনা), `$ne`/`$nin`/`$exists` (সমান নয় / তালিকায় নেই / field আছে), `$or` (যেকোনো শর্ত), `$regex` (`LIKE`-এর মতো, admin search-এ)।
+
+</details>
+
+#### Q22. What are projection, sorting, pagination and `.lean()`?
+
+- **Projection:** return only some fields: `.select({ userId: 1 })`.
+- **Sorting:** `.sort({ createdAt: -1 })` gives newest first.
+- **Pagination:** `.skip((page - 1) * 25).limit(25)` (admin list); other lists use `.limit()`.
+- `.lean()` returns plain JavaScript objects: faster and lighter when we do not need `.save()`.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** Projection, sorting, pagination ও `.lean()` কী?
+
+**উত্তর:**
+
+- **Projection:** শুধু কিছু field ফেরত: `.select({ userId: 1 })`।
+- **Sorting:** `.sort({ createdAt: -1 })` মানে নতুন আগে।
+- **Pagination:** `.skip((page - 1) * 25).limit(25)` (admin list); অন্য list `.limit()` দিয়ে সীমিত।
+- **`.lean()`:** সাধারণ JavaScript object ফেরত দেয়, `.save()` না লাগলে দ্রুত ও হালকা।
+
+</details>
+
+#### Q23. What is an aggregation pipeline? How does the analytics page use it?
+
+A list of steps run **inside the database**; each step works on the result of the one before. Our "top referrers" query:
+
+```js
+AnalyticsEvent.aggregate([
+  { $match: { userId, type: "view", createdAt: { $gte: since } } },  // WHERE
+  { $group: { _id: "$referrer", count: { $sum: 1 } } },              // GROUP BY referrer, COUNT(*)
+  { $sort: { count: -1 } },                                          // ORDER BY count DESC
+  { $limit: 6 },                                                     // LIMIT 6
+])
+```
+
+The database counts, so only a few result rows reach the server, not thousands of events. Days are grouped in **Bangladesh time** (`Asia/Dhaka`).
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** Aggregation pipeline কী? Analytics page এটি কীভাবে ব্যবহার করে?
+
+**উত্তর:** কয়েকটি ধাপের তালিকা, যা **database-এর ভিতরেই** চলে; প্রতিটি ধাপ আগের ধাপের ফলাফল নেয়। আমাদের "top referrer" query: `$match` (`WHERE`) → `$group` (`GROUP BY referrer`, `COUNT(*)`) → `$sort` (`ORDER BY count DESC`) → `$limit: 6`।
+
+Database নিজে গুনে দেয়, তাই হাজার event নয়, শুধু কয়েকটি result row server-এ আসে। দিন **বাংলাদেশ সময়ে** (`Asia/Dhaka`) group হয়।
+
+</details>
+
+#### Q24. How do we join data in MongoDB?
+
+`$lookup` is MongoDB's JOIN, but we **avoid joins on purpose** by embedding (Q11). Where two collections are needed we use two simple queries: the home page reads the banned user ids from `user`, then asks `portfolios` for published ones whose `userId` is **not in** that list (`$nin`).
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** MongoDB-তে join কীভাবে করেন?
+
+**উত্তর:** `$lookup` MongoDB-র JOIN, কিন্তু আমরা embedding দিয়ে **ইচ্ছা করেই join এড়াই** (Q11)। দুটি collection লাগলে দুটি সহজ query চালাই: home page আগে `user` থেকে banned id পড়ে, তারপর `portfolios`-এ এমন published portfolio চায় যার `userId` সেই তালিকায় **নেই** (`$nin`)।
+
+</details>
+
+#### Q25. What is an upsert?
+
+**Update if the document exists, insert if not**, in one atomic step: `updateOne(filter, update, { upsert: true })`. We use it for the AI daily limit, the rate limiter and the team photo. Without it, two requests could both read first and create duplicates.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** Upsert কী?
+
+**উত্তর:** **থাকলে update, না থাকলে insert**, এক atomic ধাপে: `updateOne(filter, update, { upsert: true })`। আমরা এটি AI daily limit, rate limiter ও team photo-তে ব্যবহার করি। না হলে দুটি request আগে read করে duplicate বানাতে পারত।
+
+</details>
+
+### E. Integrity and many users at once
+
+#### Q26. What are the ACID properties? Does MongoDB support transactions?
+
+**Atomicity** (all or nothing), **Consistency** (rules always hold), **Isolation** (simultaneous transactions do not interfere), **Durability** (saved data survives a crash).
+
+Every operation on **one document** is atomic in MongoDB. Multi-document transactions exist, but we do not need them: each of our actions changes **one document**, so a portfolio is never half-saved.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** ACID property কী? MongoDB কি transaction সমর্থন করে?
+
+**উত্তর:** **Atomicity** (পুরোটা হয় বা কিছুই না), **Consistency** (নিয়ম সবসময় মানা হয়), **Isolation** (একসাথে চলা transaction একে অপরকে নষ্ট করে না), **Durability** (save হলে crash-এও থাকে)।
+
+MongoDB-তে **একটি document**-এর প্রতিটি operation atomic। Multi-document transaction আছে, কিন্তু আমাদের লাগে না: প্রতিটি action **একটি document** বদলায়, তাই portfolio কখনো অর্ধেক save হয় না।
+
+</details>
+
+#### Q27. What is a race condition? How do we stop users going over the daily AI limit?
+
+A **race condition** is two requests reading and writing the same data at the same moment. The wrong way: read the count (19), check, write 20. Fifty fast clicks all read 19. **Our way** is one atomic update that checks and adds together:
+
+```js
+const filter = { userId, day: today, count: { $lt: 20 } };
+await AiUsage.updateOne(filter, { $inc: { count: 1 } }, { upsert: true });
+```
+
+No row today: the upsert creates it. Count already 20: the filter fails, the upsert tries to insert a second row, and the unique index `(userId, day)` rejects it (error 11000), which means "limit reached".
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** Race condition কী? দৈনিক AI limit পার হওয়া কীভাবে আটকান?
+
+**উত্তর:** **Race condition** হলো দুটি request একই মুহূর্তে একই data পড়া ও লেখা। **ভুল** উপায়: count পড়া (১৯), check করা, ২০ লেখা; পঞ্চাশটি দ্রুত click সবাই ১৯ পড়ে। **আমাদের উপায়:** check ও যোগ **একটি atomic update**-এ:
+
+```js
+const filter = { userId, day: today, count: { $lt: 20 } };
+await AiUsage.updateOne(filter, { $inc: { count: 1 } }, { upsert: true });
+```
+
+আজকের row না থাকলে upsert বানায়। Count ২০ হলে filter মেলে না, upsert দ্বিতীয় row বানাতে চায়, আর unique index `(userId, day)` সেটা error 11000 দিয়ে ফিরিয়ে দেয়: মানে "limit শেষ"।
+
+</details>
+
+#### Q28. How does the rate limiter work, and why is it stored in the database?
+
+Time is cut into **fixed windows**. Each key and window has **one document** (`_id = key:windowStart`), updated by one atomic `findOneAndUpdate` (`$inc`, upsert). Over the limit means the request is refused, and a TTL index removes old counters.
+
+It lives in MongoDB because Vercel runs many servers, so a counter in memory would not be shared. The visitor is stored only as an **IP hash**.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** Rate limiter কীভাবে কাজ করে, আর database-এ কেন রাখা হয়?
+
+**উত্তর:** সময় **fixed window**-এ ভাগ করা। প্রতিটি key ও window-র জন্য **একটি document** (`_id = key:windowStart`), যা একটি atomic `findOneAndUpdate` (`$inc`, upsert) দিয়ে বাড়ে। Limit ছাড়ালে request ফেরত যায়, আর TTL index পুরোনো counter মোছে।
+
+Database-এ রাখার কারণ: Vercel-এ অনেক server চলে, তাই memory-র counter share হতো না। Visitor শুধু **IP-র hash** হিসেবে থাকে।
+
+</details>
+
+#### Q29. What is "duplicate key error 11000" and how do we handle it?
+
+It means a unique index rejected the write. **Changing a username:** we check first for a friendly message and also catch 11000, because someone may take the name in between: the index is the real guard. **Creating a portfolio:** if two tabs insert at once, the second gets 11000 and we load the first one.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** "duplicate key error 11000" কী, আর কীভাবে সামলান?
+
+**উত্তর:** মানে একটি unique index write ফিরিয়ে দিয়েছে। **Username বদলানো:** আগে check করে সুন্দর message দিই, **এবং** 11000-ও ধরি, কারণ মাঝের মুহূর্তে কেউ নামটি নিয়ে নিতে পারে: **আসল পাহারাদার index**। **Portfolio তৈরি:** দুটি tab একসাথে insert করলে দ্বিতীয়টি 11000 পায়, তখন প্রথমটি load করি।
+
+</details>
+
+#### Q30. How do we keep data correct without foreign keys?
+
+- **Every write is limited to the owner:** `Message.deleteOne({ _id: id, userId: user.id })`.
+- **Cascade delete in code:** `deleteUserData` removes a user's data (Q31).
+- **Ids are checked** (`isValidObjectId`), and a project click is saved only if the project exists.
+
+**Honest limit:** these rules live in our code, not in the database. A relational database would enforce foreign keys itself.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** Foreign key ছাড়া data ঠিক রাখেন কীভাবে?
+
+**উত্তর:**
+
+- **প্রতিটি write মালিকে সীমাবদ্ধ:** `Message.deleteOne({ _id: id, userId: user.id })`।
+- **Code-এ cascade delete:** `deleteUserData` user-এর data মোছে (Q31)।
+- **Id যাচাই** (`isValidObjectId`), আর project click শুধু project থাকলেই save হয়।
+
+**সৎ সীমাবদ্ধতা:** এই নিয়ম database-এ নয়, আমাদের code-এ। Relational database নিজেই foreign key মানাত।
+
+</details>
+
+#### Q31. What happens when a user deletes their account?
+
+The login library calls our hook; `deleteUserData` runs six `deleteMany({ userId })` calls (portfolio, messages, testimonials, posts, analytics, AI usage) and deletes the images; then the library removes `user`, `session` and `account`.
+
+**Honest limit:** this is **not one transaction**. If the server stopped halfway, some rows could stay; running it again is safe.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** User account মুছলে কী হয়?
+
+**উত্তর:** Login library আমাদের hook চালায়; `deleteUserData` ছয়টি `deleteMany({ userId })` চালায় (portfolio, message, testimonial, post, analytics, AI usage) ও image মোছে; তারপর library `user`, `session` ও `account` মোছে।
+
+**সৎ সীমাবদ্ধতা:** এটি **একটি transaction নয়**। Server মাঝপথে থামলে কিছু row থেকে যেতে পারে; আবার চালালে সমস্যা নেই।
+
+</details>
+
+### F. Security and running the database
+
+#### Q32. How are passwords and sessions stored?
+
+- A password is **never stored as text.** Better Auth hashes it with **scrypt** and keeps the hash in `account.password`.
+- A **session** is a random token in an **httpOnly cookie**, with a `session` document (`token`, `expiresAt`). Deleting that document logs the browser out.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** Password ও session কীভাবে রাখা হয়?
+
+**উত্তর:**
+
+- Password **কখনো text হিসেবে নয়।** Better Auth **scrypt** দিয়ে hash করে `account.password`-এ রাখে।
+- **Session** হলো **httpOnly cookie**-তে রাখা random token, আর database-এ একটি `session` document (`token`, `expiresAt`)। সেই document মুছলে browser logout হয়।
+
+</details>
+
+#### Q33. What is NoSQL injection and how do we prevent it?
+
+An attacker sends an **object** instead of text, such as `{ "$ne": null }`, so a query matches every user. We prevent it with **Zod** (fields must be plain strings), **Mongoose** type casting, and **escaping** the admin search text before `$regex`.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** NoSQL injection কী, আর কীভাবে ঠেকান?
+
+**উত্তর:** Attacker text-এর বদলে **object** পাঠায়, যেমন `{ "$ne": null }`, ফলে query সব user-কে মেলায়। আমরা ঠেকাই **Zod** (field অবশ্যই সাধারণ string), **Mongoose**-এর type casting, আর `$regex`-এর আগে admin search-এর লেখা **escape** করে।
+
+</details>
+
+#### Q34. How does the app connect to the database (connection pooling)?
+
+Opening a connection is slow and Atlas M0 allows only about 500, so we keep a small **pool** (`maxPoolSize: 10`) and reuse it. In development it is stored on `globalThis`, because Next.js reloads files on every save (`src/lib/db.ts`).
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** App database-এর সাথে কীভাবে connect হয় (connection pooling)?
+
+**উত্তর:** Connection খোলা ধীর, আর Atlas M0 প্রায় ৫০০টির বেশি দেয় না, তাই একটি ছোট **pool** (`maxPoolSize: 10`) রেখে আবার ব্যবহার করি। Development-এ Next.js প্রতিবার file reload করে, তাই connection `globalThis`-এ রাখা হয় (`src/lib/db.ts`)।
+
+</details>
+
+#### Q35. How is the data backed up?
+
+**Honest answer:** the free M0 cluster has **no automatic cloud backup**, and a replica set does not protect against deleting data by mistake. We would export the data ourselves (Compass **Export**, `mongoexport` or `mongodump`) or use a paid cluster. Before the presentation, keep an export.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** Data-র backup কীভাবে নেওয়া হয়?
+
+**উত্তর:** **সৎ উত্তর:** free M0-তে **automatic cloud backup নেই**, আর replica set ভুল করে data মোছা থেকে বাঁচায় না। আমরা নিজে export করতাম (Compass **Export**, `mongoexport` বা `mongodump`) অথবা paid cluster নিতাম। Presentation-এর আগে একটি export রেখে দিন।
+
+</details>
+
+#### Q36. What are replication and sharding?
+
+- **Replication:** copies of the data on several servers (a replica set), for **availability**. Atlas does it for us.
+- **Sharding:** splitting a huge collection across servers. We do **not** need it: our data is far below 512 MB.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** Replication ও sharding কী?
+
+**উত্তর:**
+
+- **Replication:** data-র copy কয়েকটি server-এ (replica set), **availability**-র জন্য। Atlas এটা করে দেয়।
+- **Sharding:** বিশাল collection কয়েকটি server-এ ভাগ করা। আমাদের **লাগে না**: data ৫১২ MB-র অনেক নিচে।
+
+</details>
+
+#### Q37. How does the database design protect privacy?
+
+- `analyticsevents` stores **no IP and no cookie**, only device type and referrer, and deletes rows after one year.
+- The rate limiter stores only an **IP hash**.
+- Draft, private and banned users' portfolios are left out of the public page, home cards and sitemap.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** Database design কীভাবে privacy রক্ষা করে?
+
+**উত্তর:**
+
+- `analyticsevents`-এ **IP বা cookie নেই**, শুধু device type ও referrer; এক বছর পর row মুছে যায়।
+- Rate limiter শুধু **IP-র hash** রাখে।
+- Draft, private ও banned user-দের portfolio public page, home card ও sitemap থেকে বাদ যায়।
+
+</details>
+
+#### Q38. What are the limits of our database design, and what would we improve?
+
+- **No index on `portfolios.testimonialToken`:** the testimonial link scans the collection. One more index would fix it.
+- **No compound index for the home-page query** (we keep its result for one minute).
+- **Account deletion is not a transaction** (Q31), and the free plan has **no automatic backup** (Q35).
+- **References are not enforced** by MongoDB (Q10).
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** আমাদের database design-এর সীমাবদ্ধতা কী, আর কী উন্নত করতাম?
+
+**উত্তর:**
+
+- **`portfolios.testimonialToken`-এ index নেই:** testimonial link পুরো collection scan করে। আরেকটি index সমাধান।
+- **Home page-এর query-র জন্য compound index নেই** (ফলাফল এক মিনিট ধরে রাখা হয়)।
+- **Account delete transaction নয়** (Q31), আর free plan-এ **automatic backup নেই** (Q35)।
+- **Reference MongoDB জোর করে মানায় না** (Q10)।
+
+</details>
+
+### G. Basic theory in one line each
+
+| Term | One-line meaning | In our project |
+|------|------------------|----------------|
+| Data / information | raw facts / facts with meaning | one view event / "views this week" |
+| Entity | a thing we store data about | Portfolio, Post, Message |
+| Attribute | a property of an entity | `username`, `status` |
+| Relationship | a link between entities | user owns portfolio |
+| Cardinality | how many on each side (1:1, 1:N, M:N) | user to portfolio is 1:1, user to posts is 1:N |
+| Primary key | uniquely identifies a record | `_id` |
+| Foreign key | refers to a primary key elsewhere | `userId` |
+| Candidate key | any column set that could be the primary key | `username` could identify a portfolio too |
+| Composite key | a key made of several columns | `userId + slug`, `userId + day` |
+| Index | a structure that makes search fast | Q14 |
+| Schema | the structure and rules of the data | Mongoose schemas |
+| Normalization | removing repeated data | Q12 |
+| Transaction | steps that succeed or fail together | Q26 |
+| ACID | Atomicity, Consistency, Isolation, Durability | Q26 |
+| CRUD | Create, Read, Update, Delete | Q19 |
+| Aggregation | calculating groups, counts and sums | analytics, Q23 |
+| DDL | commands that define structure (`CREATE`, `ALTER`) | schemas and `createIndex` |
+| DML | commands that change data (`INSERT`, `UPDATE`, `DELETE`) | `create`, `updateOne`, `deleteOne` |
+| DQL | commands that read data (`SELECT`) | `find`, `aggregate` |
+| NoSQL | databases that are not table-based | MongoDB (document type) |
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+| Term | বাংলায় মানে |
+|------|--------------|
+| Data / information | কাঁচা তথ্য / অর্থপূর্ণ তথ্য |
+| Entity | যার সম্পর্কে data রাখি (Portfolio, Post, Message) |
+| Attribute | entity-র বৈশিষ্ট্য (`username`, `status`) |
+| Relationship | entity-দের মধ্যে সম্পর্ক |
+| Cardinality | দুই পাশে কয়টি করে (1:1, 1:N, M:N) |
+| Primary key | যা একটি record-কে অনন্যভাবে চেনায় (`_id`) |
+| Foreign key | অন্য জায়গার primary key-কে নির্দেশ করে (`userId`) |
+| Candidate key | যে column-সেট primary key হতে পারত (`username`) |
+| Composite key | একাধিক column মিলিয়ে তৈরি key (`userId + slug`) |
+| Index | search দ্রুত করার কাঠামো (Q14) |
+| Schema | data-র কাঠামো ও নিয়ম |
+| Normalization | repeated data সরানো (Q12) |
+| Transaction | যে ধাপগুলো একসাথে সফল হয় বা একসাথে ব্যর্থ (Q26) |
+| ACID | Atomicity, Consistency, Isolation, Durability |
+| CRUD | Create, Read, Update, Delete |
+| Aggregation | group, count, sum হিসাব করা (Q23) |
+| DDL | কাঠামো তৈরির command (`CREATE`, `ALTER`) |
+| DML | data বদলানোর command (`INSERT`, `UPDATE`, `DELETE`) |
+| DQL | data পড়ার command (`SELECT`) |
+| NoSQL | table-ভিত্তিক নয় এমন database (MongoDB হলো document type) |
+
+</details>
+
+### H. Try it yourself in `mongosh`
+
+Open **MongoDB Compass** (a desktop app) or `mongosh` with your `MONGODB_URI` and try these during a demo:
+
+```js
+use portfolio-builder                       // or the database name in your MONGODB_URI
+show collections                            // the 13 collections of Q8
+
+db.portfolios.countDocuments({ status: "published" })
+db.portfolios.findOne({ username: "rahmat-ali" }, { username: 1, template: 1, "profile.name": 1 })
+db.portfolios.getIndexes()                  // the unique indexes of Q15
+
+// "Is the index used?" Look for IXSCAN (index) and not COLLSCAN (full scan)
+db.portfolios.find({ username: "rahmat-ali" }).explain("executionStats")
+
+// The home-page query of Q20
+db.portfolios.find({ status: "published", isPrivate: false }).sort({ updatedAt: -1 }).limit(9)
+
+// Aggregation of Q23: views per device
+db.analyticsevents.aggregate([
+  { $match: { type: "view" } },
+  { $group: { _id: "$device", views: { $sum: 1 } } },
+  { $sort: { views: -1 } },
+])
+
+db.messages.countDocuments({ read: false })  // the unread badge
+db.user.find({ banned: true })               // accounts an admin banned
+db.ratelimits.find()                         // live counters (they delete themselves)
+```
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+MongoDB Compass বা `mongosh` খুলে `MONGODB_URI` দিয়ে connect করুন এবং demo-র সময় উপরের command গুলো চালান। `explain`-এ `IXSCAN` মানে index ব্যবহার হয়েছে, `COLLSCAN` মানে পুরো collection পড়া হয়েছে।
+
+</details>
+
+### I. While you show the project (what mam may ask)
+
+Each question below belongs to one **screen of the app**. First **say** the answer, then **show** it in the app and in MongoDB Compass (or `mongosh`, Part H). Tip: do the demo with a **test account**, not a real person's account, especially for "delete account".
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+নিচের প্রতিটি প্রশ্ন app-এর একটি **screen**-এর সাথে বাঁধা। আগে উত্তর **বলুন**, তারপর app-এ এবং Compass-এ (বা `mongosh`-এ, Part H) **দেখান**। পরামর্শ: demo **test account** দিয়ে করুন, আসল মানুষের account দিয়ে নয়, বিশেষ করে "delete account"-এর সময়।
+
+</details>
+
+#### Q39. "You sign up. What is saved in the database?"
+
+**Answer:** Better Auth saves a `user` document (`emailVerified: false`), an `account` document with the **hashed** password, and a `verification` token for the email link. The `portfolios` document is created later, the first time the user opens the dashboard.
+
+**Show it:** Compass, `user` and `account` (the password is a long hash, not text).
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** "আপনি sign up করলেন। Database-এ কী save হয়?"
+
+**উত্তর:** Better Auth `user` document (`emailVerified: false`), `account` document (**hash করা** password) আর email link-এর জন্য `verification` token save করে। `portfolios` document পরে তৈরি হয়, user প্রথমবার dashboard খুললে।
+
+**দেখান:** Compass-এ `user` ও `account` (password লম্বা hash, text নয়)।
+
+</details>
+
+#### Q40. "You log in. How does the next page know it is you?"
+
+**Answer:** Login creates a `session` document (random `token`, `userId`, `expiresAt`) and puts the same token in an **httpOnly cookie**. Each request finds the session by its token (unique index). Logging out or a ban deletes it.
+
+**Show it:** Compass, `session`. Log out, refresh, and the document is gone.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** "আপনি login করলেন। পরের page কীভাবে জানে যে এটা আপনি?"
+
+**উত্তর:** Login একটি `session` document বানায় (random `token`, `userId`, `expiresAt`) এবং একই token **httpOnly cookie**-তে রাখে। প্রতি request-এ token দিয়ে session খোঁজা হয় (unique index)। Logout বা ban হলে session মুছে যায়।
+
+**দেখান:** Compass-এ `session`। Logout করে refresh করলে document নেই।
+
+</details>
+
+#### Q41. "You change your name and press Save. What exactly happens?"
+
+**Answer:** **Zod** checks the fields, then **one** `updateOne({ userId }, { $set: … })` changes **one** document. It is atomic (never half-saved), and `userId` in the filter means a user can only change their own portfolio.
+
+**Show it:** `db.portfolios.findOne({ username: "rahmat-ali" }, { "profile.name": 1, updatedAt: 1 })` before and after.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** "আপনি নাম বদলে Save চাপলেন। ঠিক কী ঘটে?"
+
+**উত্তর:** **Zod** field যাচাই করে, তারপর **একটি** `updateOne({ userId }, { $set: … })` **একটি** document বদলায়। এটি atomic (অর্ধেক save হয় না), আর filter-এ `userId` থাকায় user শুধু নিজের portfolio-ই বদলাতে পারে।
+
+**দেখান:** Save-এর আগে ও পরে `db.portfolios.findOne({ username: "rahmat-ali" }, { "profile.name": 1, updatedAt: 1 })`।
+
+</details>
+
+#### Q42. "Why are projects and skills inside the portfolio and not in their own table?"
+
+**Answer:** A portfolio is read as a whole and a person has few projects, so embedding gives **one read, no JOIN and one atomic save**. Data that grows or is written by visitors has its own collection (Q11).
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** "Project ও skill portfolio-র ভিতরে কেন, আলাদা table-এ নয় কেন?"
+
+**উত্তর:** Portfolio পুরোটা একসাথে পড়া হয় আর project অল্প, তাই embedding-এ **একবার read, JOIN নেই, একটি atomic save**। যা বাড়ে বা visitor লেখে তার আলাদা collection (Q11)।
+
+</details>
+
+#### Q43. "You press Publish. What changes in the database?"
+
+**Answer:** One field: `status` goes from `"draft"` to `"published"`. The public page, home cards and sitemap all use the same rule: published, not private, owner not banned.
+
+**Show it:** `db.portfolios.find({ status: "published", isPrivate: false })`
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** "Publish চাপলে database-এ কী বদলায়?"
+
+**উত্তর:** একটি field: `status` `"draft"` থেকে `"published"` হয়। Public page, home card ও sitemap একই নিয়ম মানে: published, private নয়, owner banned নয়।
+
+**দেখান:** `db.portfolios.find({ status: "published", isPrivate: false })`
+
+</details>
+
+#### Q44. "How is `/u/<username>` found so fast?"
+
+**Answer:** `Portfolio.findOne({ username })` uses the **unique index** on `username`, so MongoDB jumps straight to the document (Q14).
+
+**Show it:** `db.portfolios.find({ username: "rahmat-ali" }).explain("executionStats")` says `IXSCAN`.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** "`/u/<username>` এত দ্রুত খুঁজে পায় কীভাবে?"
+
+**উত্তর:** `Portfolio.findOne({ username })` `username`-এর **unique index** ব্যবহার করে, তাই MongoDB সরাসরি document-এ চলে যায় (Q14)।
+
+**দেখান:** `db.portfolios.find({ username: "rahmat-ali" }).explain("executionStats")`-এ `IXSCAN`।
+
+</details>
+
+#### Q45. "A visitor sends a message from the contact form. Where does it go, and what stops spam?"
+
+**Answer:** A hidden **honeypot** field, Zod validation, a check that the portfolio is public, then **rate limits** in the database (5 per visitor per hour, 50 per portfolio per day). Then `Message.create` saves it in `messages`, and the owner gets an email.
+
+**Show it:** send a test message, then show it in `messages` and the counters in `ratelimits`.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** "Visitor contact form থেকে message পাঠালে সেটা কোথায় যায়, আর spam ঠেকায় কী?"
+
+**উত্তর:** লুকানো **honeypot** field, Zod validation, portfolio public কি না check, তারপর database-এ **rate limit** (visitor-প্রতি ঘণ্টায় ৫টি, portfolio-প্রতি দিনে ৫০টি)। এরপর `Message.create` দিয়ে `messages`-এ save হয় এবং owner email পান।
+
+**দেখান:** একটি test message পাঠিয়ে `messages` ও `ratelimits`-এ দেখান।
+
+</details>
+
+#### Q46. "How are the numbers on the Analytics page calculated?"
+
+**Answer:** Each visit adds one small document to `analyticsevents` (device and referrer, **no IP, no cookie**). A visitor counts once per 30 minutes, and the owner's own visits are not counted. The page runs **aggregation pipelines** (Q23), so only a few result rows come back.
+
+**Show it:** the aggregation of Part H next to the chart.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** "Analytics page-এর সংখ্যাগুলো কীভাবে হিসাব হয়?"
+
+**উত্তর:** প্রতি visit `analyticsevents`-এ একটি ছোট document লেখে (device ও referrer, **IP বা cookie নেই**)। Visitor ৩০ মিনিটে একবার গোনা হয়, owner-এর নিজের visit গোনা হয় না। Page **aggregation pipeline** (Q23) চালায়, তাই মাত্র কয়েকটি result row আসে।
+
+**দেখান:** chart-এর পাশে Part H-এর aggregation।
+
+</details>
+
+#### Q47. "Two people choose the same username at the same moment. What happens?"
+
+**Answer:** Both pass the first check, but the **unique index** lets only one save succeed. The other gets error 11000 and sees "That username is taken" (Q16, Q29).
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** "দুজন একই মুহূর্তে একই username বেছে নিলে কী হয়?"
+
+**উত্তর:** দুজনই প্রথম check পার হয়, কিন্তু **unique index** শুধু একজনের save সফল হতে দেয়। অন্যজন error 11000 পায় আর "That username is taken" দেখে (Q16, Q29)।
+
+</details>
+
+#### Q48. "The AI helper is limited to 20 requests a day. Can I beat it by clicking very fast?"
+
+**Answer:** No. The check and the `+1` are **one atomic** update, and the unique index on `userId + day` stops a second row, so 50 clicks at once still stop at 20 (Q27).
+
+**Show it:** `db.aiusages.find()`
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** "AI helper দিনে ২০টি request-এ সীমিত। খুব দ্রুত click করে ফাঁকি দেওয়া যায়?"
+
+**উত্তর:** না। যাচাই আর `+1` **একটি atomic** update, আর `userId + day`-এর unique index দ্বিতীয় row আটকায়, তাই পঞ্চাশটি click-ও ২০-এ থামে (Q27)।
+
+**দেখান:** `db.aiusages.find()`
+
+</details>
+
+#### Q49. "In the admin panel, how do search, pages and ban work?"
+
+**Answer:** The list is one `find` with `$or` and `$regex` (text escaped), `.skip().limit(25)` for the page, and `countDocuments` for the page count. **Ban** sets `banned: true` and logs the user out; the public page, home cards and sitemap leave banned users out. **Unban** brings everything back.
+
+**Show it:** `db.user.find({ banned: true })`
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** "Admin panel-এ search, পাতা আর ban কীভাবে কাজ করে?"
+
+**উত্তর:** List হলো `$or` ও `$regex` (লেখা escape করা) সহ একটি `find`, পাতার জন্য `.skip().limit(25)`, পাতার সংখ্যার জন্য `countDocuments`। **Ban** `banned: true` বসায় ও user-কে logout করে; public page, home card ও sitemap banned user-কে বাদ দেয়। **Unban** সব ফিরিয়ে আনে।
+
+**দেখান:** `db.user.find({ banned: true })`
+
+</details>
+
+#### Q50. "I delete my account. Is my data really gone?"
+
+**Answer:** Yes. `deleteUserData` runs six `deleteMany` calls and deletes the images; then the login library removes `user`, `session` and `account`. MongoDB has no `ON DELETE CASCADE`, so we do it in code (Q31).
+
+**Show it:** with a test account, count documents for that `userId` before and after.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** "আমি account মুছলে আমার data কি সত্যিই চলে যায়?"
+
+**উত্তর:** হ্যাঁ। `deleteUserData` ছয়টি `deleteMany` চালায় ও image মোছে; তারপর login library `user`, `session` ও `account` মোছে। MongoDB-তে `ON DELETE CASCADE` নেই, তাই আমরা code-এ করি (Q31)।
+
+**দেখান:** test account দিয়ে মোছার আগে ও পরে ওই `userId`-র document গুনুন।
+
+</details>
+
+#### Q51. "Show me that the data is really in the database."
+
+**Answer:** Open MongoDB Compass with `MONGODB_URI` and show:
+
+1. The 13 collections (Q8).
+2. One `portfolios` document: the nested `profile`, `skills` and `projects`.
+3. The **Indexes** tab of `portfolios` (Q15).
+4. The aggregation of Part H.
+5. Change something in the app, refresh Compass, and show the new `updatedAt`.
+
+<details>
+<summary><b>বাংলায় (Bangla)</b></summary>
+
+**প্রশ্ন:** "দেখান যে data সত্যিই database-এ আছে।"
+
+**উত্তর:** Compass-এ `MONGODB_URI` দিয়ে connect করে দেখান:
+
+1. ১৩টি collection (Q8)।
+2. একটি `portfolios` document: nested `profile`, `skills`, `projects`।
+3. `portfolios`-এর **Indexes** tab (Q15)।
+4. Part H-এর aggregation।
+5. App-এ কিছু বদলান, Compass refresh করে নতুন `updatedAt` দেখান।
+
+</details>
