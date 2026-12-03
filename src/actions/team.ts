@@ -3,9 +3,7 @@
  *  - saveTeamProfile: save a card (student ID and phone number). The photo has its own route.
  *  - deleteTeamMember: an admin removes a member that an admin added.
  *
- * Who may do what (see lib/team-access.ts):
- *  - Admins: edit any card, add new members. No code needed.
- *  - Group members: edit an existing card with the team access code. They cannot add members.
+ * Only admins may do any of this (see lib/team-access.ts); it is checked on the server every time.
  */
 "use server";
 
@@ -27,19 +25,13 @@ const FIELDS = ["member", "newName", "studentId", "phone"] as const;
 
 function refreshTeamPages() {
   revalidatePath("/");
-  revalidatePath("/team/edit");
+  revalidatePath("/dashboard/team");
+  revalidatePath("/dashboard/team/edit");
 }
 
 export async function saveTeamProfile(_previous: TeamProfileState, formData: FormData): Promise<TeamProfileState> {
-  if (formData.get("website")) return { status: "success", message: "Saved." }; // honeypot: a bot filled the hidden field
-
-  const access = await checkTeamAccess(String(formData.get("code") ?? ""));
-  if (!access.allowed) {
-    return access.wrongCode
-      ? { status: "error", message: "Check the highlighted fields.", errors: { code: access.message } }
-      : { status: "error", message: access.message };
-  }
-  const { isAdmin } = access;
+  const access = await checkTeamAccess();
+  if (!access.allowed) return { status: "error", message: access.message };
 
   // FormData values can be files; always turn them into plain text first.
   const values = Object.fromEntries(FIELDS.map((field) => [field, String(formData.get(field) ?? "")]));
@@ -53,8 +45,6 @@ export async function saveTeamProfile(_previous: TeamProfileState, formData: For
   await connectDB();
 
   if (member === NEW_MEMBER) {
-    if (!isAdmin) return { status: "error", message: "Only an admin can add a new member." };
-
     member = parsed.data.newName;
     if (member.length < 2) {
       return { status: "error", message: "Check the highlighted fields.", errors: { newName: "Write the new member's full name" } };

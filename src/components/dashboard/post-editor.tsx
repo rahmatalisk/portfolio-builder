@@ -8,11 +8,12 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeftIcon, Trash2Icon } from "lucide-react";
+import { ArrowLeftIcon, NotebookPenIcon, Trash2Icon } from "lucide-react";
 import { toast } from "sonner";
 import { deletePost, savePost } from "@/actions/blog";
 import { Field } from "@/components/form/field";
 import { TextareaField } from "@/components/form/textarea-field";
+import { PageHeader } from "@/components/dashboard/ui";
 import { Markdown } from "@/components/markdown";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -74,25 +75,32 @@ export function PostEditor({ id, initial, username }: { id: string | null; initi
   }
 
   return (
-    <div className="mx-auto grid max-w-3xl gap-6">
-      <Link href="/dashboard/blog" className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+    <div className="mx-auto grid grid-cols-1 max-w-3xl gap-6">
+      <Link
+        href="/dashboard/blog"
+        className="inline-flex h-9 w-fit items-center gap-1.5 rounded-full border bg-card px-3.5 text-sm text-muted-foreground shadow-xs transition-colors hover:text-foreground"
+      >
         <ArrowLeftIcon className="size-4" /> All posts
       </Link>
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-semibold tracking-tight">{id ? "Edit post" : "New post"}</h1>
-        <div className="flex items-center gap-3">
-          <label className="flex items-center gap-2 text-sm">
-            <Switch checked={post.published} onCheckedChange={(published) => setPost((p) => ({ ...p, published }))} />
-            Published
-          </label>
-          <Button className="h-9 px-4" onClick={save} disabled={pending}>
-            {pending ? "Saving…" : "Save"}
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        icon={NotebookPenIcon}
+        eyebrow="Blog"
+        title={id ? "Edit post" : "New post"}
+        actions={
+          <>
+            <label className="flex h-10 items-center gap-2.5 rounded-xl border bg-card px-3.5 text-sm shadow-xs max-sm:flex-1">
+              <Switch checked={post.published} onCheckedChange={(published) => setPost((p) => ({ ...p, published }))} />
+              Published
+            </label>
+            <Button className="h-10 px-5 max-sm:flex-1" onClick={save} disabled={pending}>
+              {pending ? "Saving…" : "Save"}
+            </Button>
+          </>
+        }
+      />
 
-      <div className="grid gap-5 rounded-2xl border bg-card p-5 sm:p-6">
+      <div className="surface grid gap-5 p-5 sm:p-6">
         <Field label="Title" name="title" value={post.title} onChange={(e) => setTitle(e.target.value)} error={errors.title} />
         <div className="grid gap-2">
           <Field
@@ -140,7 +148,7 @@ export function PostEditor({ id, initial, username }: { id: string | null; initi
             <p className="text-xs text-muted-foreground">{MARKDOWN_HELP}</p>
           </TabsContent>
           <TabsContent value="preview">
-            <div className="min-h-64 rounded-xl border bg-background p-5">
+            <div className="min-h-64 rounded-xl border bg-background p-4 sm:p-5">
               {post.content.trim() ? (
                 <Markdown>{post.content}</Markdown>
               ) : (
@@ -152,7 +160,7 @@ export function PostEditor({ id, initial, username }: { id: string | null; initi
       </div>
 
       {id && (
-        <Button variant="ghost" className="h-9 w-fit px-3 text-muted-foreground hover:text-destructive" onClick={remove} disabled={pending}>
+        <Button variant="ghost" className="h-10 w-fit px-3.5 text-muted-foreground hover:text-destructive" onClick={remove} disabled={pending}>
           <Trash2Icon /> Delete post
         </Button>
       )}

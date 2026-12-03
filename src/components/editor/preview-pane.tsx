@@ -25,8 +25,11 @@ export function PreviewPane({
   return (
     <div className="flex h-full flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-medium">Live preview</p>
-        <div role="radiogroup" aria-label="Preview size" className="inline-flex rounded-lg border bg-card p-0.5">
+        <p className="flex items-center gap-2 text-sm font-medium">
+          <span className="size-2 rounded-full bg-primary shadow-[0_0_0_3px_color-mix(in_oklab,var(--primary)_20%,transparent)]" aria-hidden="true" />
+          Live preview
+        </p>
+        <div role="radiogroup" aria-label="Preview size" className="inline-flex rounded-xl border bg-card p-0.5 shadow-xs">
           {(
             [
               { id: "desktop", label: "Desktop", Icon: MonitorIcon },
@@ -40,8 +43,8 @@ export function PreviewPane({
               aria-checked={device === id}
               onClick={() => setDevice(id)}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm text-muted-foreground",
-                device === id && "bg-secondary text-foreground",
+                "inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 py-1 text-sm text-muted-foreground transition-colors",
+                device === id && "bg-secondary text-foreground shadow-xs",
               )}
             >
               <Icon className="size-4" /> {label}
@@ -50,7 +53,7 @@ export function PreviewPane({
         </div>
       </div>
 
-      <div className="flex min-h-0 flex-1 justify-center overflow-hidden rounded-2xl border bg-muted/60">
+      <div className="flex min-h-0 flex-1 justify-center overflow-hidden rounded-2xl border bg-muted/60 shadow-[0_22px_44px_-30px_rgb(16_36_29/0.35)]">
         {/* "relative" keeps absolutely placed parts of the template (like the
             contact form's hidden spam field) inside this scroll box. Without it
             they stretch the whole editor page. */}

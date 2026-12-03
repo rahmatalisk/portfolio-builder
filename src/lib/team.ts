@@ -3,7 +3,7 @@
  * Used by the landing page and the site's metadata (README has the same list).
  *
  * This file is the BASE list: the 8 names and the student IDs we already know.
- * Each member's phone number and profile photo are added at /team/edit. They are saved
+ * Each member's phone number and profile photo are added at /dashboard/team/edit. They are saved
  * in MongoDB and laid over this list by `getTeam()` in lib/team-profiles.ts, so
  * nobody has to edit code to update a card.
  *
@@ -16,9 +16,9 @@ export const TEAM_NAME = "Group A";
 export type TeamMember = {
   name: string;
   studentId: string;
-  /** Filled in at /team/edit. */
+  /** Filled in at /dashboard/team/edit. */
   phone?: string;
-  /** https link to the profile photo (uploaded at /team/edit). Without one the card shows the initials. */
+  /** https link to the profile photo (uploaded at /dashboard/team/edit). Without one the card shows the initials. */
   photo?: string;
 };
 
@@ -29,14 +29,14 @@ export const TEAM: TeamMember[] = [
   { name: "Md Al-Fahad", studentId: "261-0166-028" },
   { name: "Md Kamruzzaman", studentId: "261-0440-028" },
   { name: "Forkan Hossen Shanto", studentId: "261-0402-006" },
-  { name: "Mostafizur Rahman", studentId: "" }, // ID not given yet: add it at /team/edit
+  { name: "Mostafizur Rahman", studentId: "" }, // ID not given yet: add it at /dashboard/team/edit
   { name: "Rakib Hasan", studentId: "261-0212-028" },
 ];
 
 /** Shown on a card whose member has no student ID yet (a placeholder, never saved). */
 export const DUMMY_STUDENT_ID = "0000";
 
-/** Value of the "+ Add a new member" choice in the /team/edit name list (admins only). */
+/** Value of the "+ Add a new member" choice in the /dashboard/team/edit name list (admins only). */
 export const NEW_MEMBER = "__new__";
 
 /** Profile photos: JPG, PNG or WebP up to 2 MB (the same limit as the portfolio editor's uploads). */

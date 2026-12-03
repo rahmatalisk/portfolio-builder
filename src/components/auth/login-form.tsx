@@ -90,7 +90,7 @@ export function LoginForm({
             </Link>
           }
         />
-        <SubmitButton loading={loading} className="mt-1 h-11 rounded-xl text-base">
+        <SubmitButton loading={loading} needsJs className="mt-1 h-11 rounded-xl text-base">
           Log in <ArrowRightIcon className="transition-transform group-hover/button:translate-x-0.5" />
         </SubmitButton>
       </form>

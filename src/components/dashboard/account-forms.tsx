@@ -8,27 +8,6 @@ import { Field } from "@/components/form/field";
 import { authClient } from "@/lib/auth-client";
 import { changePasswordSchema, fieldErrors, updateNameSchema } from "@/lib/validations";
 
-/** A titled block on the settings page. */
-export function SettingsSection({
-  title,
-  description,
-  children,
-}: {
-  title: string;
-  description: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="grid gap-6 border-t py-8 first:border-t-0 first:pt-0 md:grid-cols-[14rem_1fr]">
-      <div className="grid content-start gap-1">
-        <h2 className="text-lg font-semibold">{title}</h2>
-        <p className="text-sm text-muted-foreground">{description}</p>
-      </div>
-      <div>{children}</div>
-    </section>
-  );
-}
-
 export function NameForm({ name }: { name: string }) {
   const router = useRouter();
   const [error, setError] = useState<string>();
@@ -52,7 +31,7 @@ export function NameForm({ name }: { name: string }) {
   return (
     <form onSubmit={onSubmit} noValidate className="grid max-w-md gap-4">
       <Field label="Full name" name="name" defaultValue={name} autoComplete="name" error={error} />
-      <Button type="submit" className="h-9 w-fit px-4" disabled={saving}>
+      <Button type="submit" className="h-10 w-fit px-4 max-sm:w-full" disabled={saving}>
         {saving ? "Saving…" : "Save name"}
       </Button>
     </form>
@@ -88,7 +67,7 @@ export function ChangePasswordForm() {
       <Field label="Current password" name="currentPassword" type="password" autoComplete="current-password" error={errors.currentPassword} />
       <Field label="New password" name="newPassword" type="password" autoComplete="new-password" error={errors.newPassword} />
       <Field label="Repeat new password" name="confirm" type="password" autoComplete="new-password" error={errors.confirm} />
-      <Button type="submit" className="h-9 w-fit px-4" disabled={saving}>
+      <Button type="submit" className="h-10 w-fit px-4 max-sm:w-full" disabled={saving}>
         {saving ? "Saving…" : "Change password"}
       </Button>
     </form>
@@ -107,7 +86,7 @@ export function SignOutEverywhere() {
   }
 
   return (
-    <Button variant="outline" className="h-9 px-4" onClick={onClick} disabled={busy}>
+    <Button variant="outline" className="h-10 px-4 max-sm:w-full" onClick={onClick} disabled={busy}>
       {busy ? "Logging out…" : "Log out on all devices"}
     </Button>
   );
@@ -150,7 +129,7 @@ export function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
           onChange={(e) => setPassword(e.target.value)}
         />
       )}
-      <Button variant="destructive" className="h-9 w-fit px-4" onClick={onDelete} disabled={busy || (hasPassword && !password)}>
+      <Button variant="destructive" className="h-10 w-fit px-4 max-sm:w-full" onClick={onDelete} disabled={busy || (hasPassword && !password)}>
         {busy ? "Deleting…" : "Delete my account"}
       </Button>
     </div>

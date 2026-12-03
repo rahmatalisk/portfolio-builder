@@ -2,7 +2,7 @@
  * POST /api/team/photo  (multipart form)
  * Sets or removes the profile photo of one team member ("Meet Group A").
  *
- * Fields: member (name), file (the image) or remove=1, code (team access code; admins do not need it).
+ * Fields: member (name), file (the image) or remove=1. Admins only.
  * The photo is saved on the member's card straight away and the new link is returned as { url }.
  *
  * This is a route and not a Server Action because Server Actions only accept 1 MB by
@@ -21,21 +21,22 @@ export async function POST(request: Request) {
   const form = await request.formData().catch(() => null);
   if (!form) return NextResponse.json({ error: "Choose a photo to upload." }, { status: 400 });
 
-  // 1. Admin, or the team access code (checked on the server, with a limit on tries).
-  const access = await checkTeamAccess(String(form.get("code") ?? ""));
+  // 1. Admins only (checked on the server).
+  const access = await checkTeamAccess();
   if (!access.allowed) return NextResponse.json({ error: access.message }, { status: access.status });
 
   // 2. The member must already exist (one of the 8, or one an admin added).
   const member = String(form.get("member") ?? "").trim();
   await connectDB();
   if (!TEAM.some((m) => m.name === member) && !(await TeamProfile.exists({ member }))) {
-    return NextResponse.json({ error: "Pick your name from the list first." }, { status: 400 });
+    return NextResponse.json({ error: "Pick a member from the list first." }, { status: 400 });
   }
 
   // 3. Removing the photo needs no upload.
   if (form.get("remove") === "1") {
     await TeamProfile.updateOne({ member }, { $set: { photo: "" } }, { upsert: true });
     revalidatePath("/");
+    revalidatePath("/dashboard/team");
     return NextResponse.json({ url: "" });
   }
 
@@ -54,6 +55,7 @@ export async function POST(request: Request) {
     const url = await uploadImage(file, "portfolio-builder/team");
     await TeamProfile.updateOne({ member }, { $set: { photo: url } }, { upsert: true });
     revalidatePath("/");
+    revalidatePath("/dashboard/team");
     return NextResponse.json({ url });
   } catch (error) {
     console.error("[team photo] upload error:", error);

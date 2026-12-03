@@ -55,7 +55,7 @@ export function PortfolioSettingsForm({ username, isPrivate }: { username: strin
         </p>
       </div>
 
-      <label className="flex items-start justify-between gap-4 rounded-xl border bg-card p-4">
+      <label className="flex items-start justify-between gap-4 rounded-xl border bg-background/60 p-4">
         <span className="grid gap-1">
           <span className="font-medium">Private portfolio</span>
           <span className="text-sm text-muted-foreground">
@@ -65,7 +65,7 @@ export function PortfolioSettingsForm({ username, isPrivate }: { username: strin
         <Switch checked={privateMode} onCheckedChange={setPrivateMode} className="mt-1" />
       </label>
 
-      <Button type="submit" className="h-9 w-fit px-4" disabled={saving}>
+      <Button type="submit" className="h-10 w-fit px-4 max-sm:w-full" disabled={saving}>
         {saving ? "Saving…" : "Save portfolio settings"}
       </Button>
     </form>

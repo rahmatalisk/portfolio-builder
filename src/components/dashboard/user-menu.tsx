@@ -16,18 +16,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth-client";
 import type { Dictionary } from "@/lib/i18n";
+import { nameInitials } from "@/lib/utils";
 
 export type MenuUser = { name: string; email: string; image?: string | null; role?: string | null };
-
-/** "AB" from "Abdul Bari" – shown when there is no profile photo. */
-export function initials(name: string) {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]!.toUpperCase())
-    .join("");
-}
 
 export function UserMenu({ user, labels }: { user: MenuUser; labels: Dictionary["menu"] }) {
   const router = useRouter();
@@ -41,10 +32,10 @@ export function UserMenu({ user, labels }: { user: MenuUser; labels: Dictionary[
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex w-full items-center gap-3 rounded-lg p-2 text-left outline-none hover:bg-sidebar-accent focus-visible:ring-3 focus-visible:ring-ring/50">
-        <Avatar className="size-9">
+      <DropdownMenuTrigger className="flex min-h-12 w-full items-center gap-3 rounded-xl p-2 text-left outline-none hover:bg-sidebar-accent/70 focus-visible:ring-3 focus-visible:ring-ring/50">
+        <Avatar className="size-9 ring-2 ring-card">
           {user.image && <AvatarImage src={user.image} alt="" />}
-          <AvatarFallback className="bg-primary text-primary-foreground">{initials(user.name)}</AvatarFallback>
+          <AvatarFallback className="bg-linear-to-br from-[#1e5a44] to-[#0f221b] font-heading text-white">{nameInitials(user.name)}</AvatarFallback>
         </Avatar>
         <span className="grid min-w-0 flex-1 leading-tight">
           <span className="truncate text-sm font-medium">{user.name}</span>

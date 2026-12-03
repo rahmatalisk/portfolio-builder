@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { InboxIcon } from "lucide-react";
 import { MessageActions } from "@/components/dashboard/message-actions";
+import { EmptyState, PageHeader } from "@/components/dashboard/ui";
+import { Badge } from "@/components/ui/badge";
 import { connectDB } from "@/lib/db";
 import { requireUser } from "@/lib/session";
-import { cn, formatDateTime } from "@/lib/utils";
+import { cn, formatDateTime, nameInitials } from "@/lib/utils";
 import { Message, type MessageDoc } from "@/models/Message";
 
 export const metadata: Metadata = { title: "Messages" };
@@ -20,43 +22,55 @@ export default async function MessagesPage() {
   const unread = messages.filter((m) => !m.read).length;
 
   return (
-    <div className="mx-auto grid max-w-3xl gap-8">
-      <header className="grid gap-2">
-        <h1 className="text-4xl font-semibold tracking-tight">Messages</h1>
-        <p className="text-muted-foreground">
-          {messages.length === 0
+    <div className="mx-auto grid grid-cols-1 max-w-3xl gap-6 sm:gap-8">
+      <PageHeader
+        icon={InboxIcon}
+        eyebrow="Messages"
+        title="Messages"
+        description={
+          messages.length === 0
             ? "Messages from the contact form on your page."
-            : `${messages.length} message${messages.length === 1 ? "" : "s"}, ${unread} unread. Each one was also emailed to you.`}
-        </p>
-      </header>
+            : `${messages.length} message${messages.length === 1 ? "" : "s"}, ${unread} unread. Each one was also emailed to you.`
+        }
+      />
 
       {messages.length === 0 ? (
-        <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed p-12 text-center">
-          <InboxIcon className="size-8 text-muted-foreground" />
-          <p className="font-medium">No messages yet</p>
-          <p className="max-w-sm text-sm text-muted-foreground">
-            Publish your portfolio and share the link. When a visitor uses the contact form, the message shows up here
-            and in your email.
-          </p>
-        </div>
+        <EmptyState icon={InboxIcon} title="No messages yet">
+          Publish your portfolio and share the link. When a visitor uses the contact form, the message shows up here and
+          in your email.
+        </EmptyState>
       ) : (
-        <ul className="grid gap-3">
+        <ul className="grid gap-3 sm:gap-4">
           {messages.map((m) => (
             <li
               key={String(m._id)}
-              className={cn("grid gap-3 rounded-2xl border bg-card p-5", !m.read && "border-primary/50 ring-1 ring-primary/20")}
+              className={cn(
+                "surface relative grid gap-4 overflow-hidden p-4 sm:p-5",
+                !m.read && "border-primary/40 bg-linear-to-br from-primary/[0.06] to-card",
+              )}
             >
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <p className="flex items-center gap-2 font-medium">
-                  {!m.read && <span className="size-2 rounded-full bg-signal" aria-label="Unread" />}
-                  {m.name}
-                  <span className="font-normal text-muted-foreground">{m.email}</span>
-                </p>
-                <time className="text-sm text-muted-foreground" dateTime={new Date(m.createdAt).toISOString()}>
+              {!m.read && <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-primary" />}
+              <div className="flex items-start gap-3">
+                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#1e5a44] to-[#0f221b] font-heading text-sm font-semibold text-white">
+                  {nameInitials(m.name) || "?"}
+                </span>
+                <div className="grid min-w-0 flex-1 gap-0.5">
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium">
+                    <span className="break-words">{m.name}</span>
+                    {!m.read && <Badge className="h-5 bg-signal text-white">New</Badge>}
+                  </p>
+                  <a href={`mailto:${m.email}`} className="truncate text-sm text-muted-foreground underline-offset-4 hover:text-primary hover:underline">
+                    {m.email}
+                  </a>
+                </div>
+                <time className="shrink-0 text-xs text-muted-foreground max-sm:hidden" dateTime={new Date(m.createdAt).toISOString()}>
                   {formatDateTime(m.createdAt)}
                 </time>
               </div>
-              <p className="leading-relaxed whitespace-pre-line">{m.message}</p>
+              <p className="leading-relaxed break-words whitespace-pre-line">{m.message}</p>
+              <time className="text-xs text-muted-foreground sm:hidden" dateTime={new Date(m.createdAt).toISOString()}>
+                {formatDateTime(m.createdAt)}
+              </time>
               <MessageActions id={String(m._id)} read={m.read} email={m.email} name={m.name} />
             </li>
           ))}

@@ -12,7 +12,21 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ExternalLinkIcon, EyeIcon, FileDownIcon, PencilIcon } from "lucide-react";
+import {
+  AwardIcon,
+  BriefcaseBusinessIcon,
+  ExternalLinkIcon,
+  EyeIcon,
+  FileDownIcon,
+  FolderKanbanIcon,
+  GraduationCapIcon,
+  LayoutListIcon,
+  PaletteIcon,
+  PencilIcon,
+  SparklesIcon,
+  UserRoundIcon,
+  type LucideIcon,
+} from "lucide-react";
 import { toast } from "sonner";
 import { savePortfolio, setPublished } from "@/actions/portfolio";
 import { Badge } from "@/components/ui/badge";
@@ -30,17 +44,17 @@ import { ProfileTab } from "./profile-tab";
 import { SectionsTab } from "./sections-tab";
 import { SkillsTab } from "./skills-tab";
 
-const TABS = [
-  { id: "profile", label: "Profile" },
-  { id: "skills", label: "Skills" },
-  { id: "experience", label: "Experience" },
-  { id: "projects", label: "Projects" },
-  { id: "education", label: "Education" },
-  { id: "certificates", label: "Certificates" },
-  { id: "sections", label: "Sections" },
-  { id: "design", label: "Design" },
+const TABS: readonly { id: string; label: string; Icon: LucideIcon }[] = [
+  { id: "profile", label: "Profile", Icon: UserRoundIcon },
+  { id: "skills", label: "Skills", Icon: SparklesIcon },
+  { id: "experience", label: "Experience", Icon: BriefcaseBusinessIcon },
+  { id: "projects", label: "Projects", Icon: FolderKanbanIcon },
+  { id: "education", label: "Education", Icon: GraduationCapIcon },
+  { id: "certificates", label: "Certificates", Icon: AwardIcon },
+  { id: "sections", label: "Sections", Icon: LayoutListIcon },
+  { id: "design", label: "Design", Icon: PaletteIcon },
 ] as const;
-type TabId = (typeof TABS)[number]["id"];
+type TabId = "profile" | "skills" | "experience" | "projects" | "education" | "certificates" | "sections" | "design";
 
 /** Which tab holds the field with this error key (e.g. "projects.2.title" → "projects"). */
 function tabForError(key: string): TabId {
@@ -72,7 +86,7 @@ export function PortfolioEditor({
   const [status, setStatus] = useState(initialStatus);
   const [triedToSave, setTriedToSave] = useState(false);
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
-  const [tab, setTab] = useState<TabId>(() => TABS.find((t) => t.id === initialTab)?.id ?? "profile");
+  const [tab, setTab] = useState<TabId>(() => (TABS.find((t) => t.id === initialTab)?.id as TabId | undefined) ?? "profile");
   const [saving, setSaving] = useState(false);
   const [mobilePane, setMobilePane] = useState<"edit" | "preview">("edit");
 
@@ -178,49 +192,65 @@ export function PortfolioEditor({
 
   return (
     <AiProvider context={aiContext} initialRemaining={aiRemaining}>
-    <div className="grid gap-6">
-      {/* ---------- Top bar ---------- */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="grid gap-1.5">
-          <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-semibold tracking-tight">Editor</h1>
-            <Badge variant={status === "published" ? "default" : "secondary"}>
-              {status === "published" ? "Published" : "Draft"}
-            </Badge>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-            <Link href={`/u/${username}`} target="_blank" className="inline-flex items-center gap-1.5 hover:text-foreground">
-              /u/{username} <ExternalLinkIcon className="size-3.5" />
-            </Link>
-            <Link href="/dashboard" className="hover:text-foreground" title="Completeness score – tips on the Overview page">
-              {score}% complete
-            </Link>
-          </div>
+    <div className="grid grid-cols-1 gap-5 sm:gap-6">
+      {/* ---------- Title ---------- */}
+      <div className="grid gap-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <h1 className="font-heading text-3xl leading-[1.1] font-semibold tracking-tight sm:text-4xl">Editor</h1>
+          <Badge variant={status === "published" ? "default" : "secondary"} className="h-6 px-2.5">
+            {status === "published" ? "Published" : "Draft"}
+          </Badge>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="hidden text-sm text-muted-foreground sm:inline" aria-live="polite">
-            {dirty ? "Unsaved changes" : "All changes saved"}
-          </span>
-          {/* Resume PDF of the SAVED portfolio */}
-          <a
-            href={`/api/resume/${username}`}
-            className={cn(buttonVariants({ variant: "ghost" }), "h-9 px-3")}
-            title={dirty ? "Save first: the PDF uses your saved portfolio" : "Download your resume as PDF"}
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <Link
+            href={`/u/${username}`}
+            target="_blank"
+            className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-full border bg-card px-3 text-muted-foreground shadow-xs transition-colors hover:text-foreground"
           >
-            <FileDownIcon /> PDF
-          </a>
-          <Button variant="outline" className="h-9 px-4" onClick={togglePublished} disabled={saving}>
-            {status === "published" ? "Unpublish" : "Publish"}
-          </Button>
-          <Button className="h-9 px-4" onClick={save} disabled={!dirty || saving}>
-            {saving ? "Saving…" : "Save"}
-          </Button>
+            <span className="truncate">/u/{username}</span> <ExternalLinkIcon className="size-3.5 shrink-0" />
+          </Link>
+          <Link
+            href="/dashboard"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border bg-card px-3 text-muted-foreground shadow-xs transition-colors hover:text-foreground"
+            title="Completeness score – tips on the Overview page"
+          >
+            <SparklesIcon className="size-3.5 text-primary" /> {score}% complete
+          </Link>
+        </div>
+      </div>
+
+      {/* ---------- Actions: stays in view while you scroll, so Save is always one tap away ---------- */}
+      <div className="sticky top-14 z-20 -mx-4 border-y bg-background/80 px-4 py-2.5 backdrop-blur-xl sm:-mx-8 sm:px-8 lg:top-0 lg:-mx-12 lg:px-12">
+        <div className="flex items-center justify-between gap-3">
+          <span className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
+            <span className={cn("size-2 shrink-0 rounded-full", dirty ? "bg-amber-500 shadow-[0_0_0_3px_rgb(245_158_11/0.2)]" : "bg-primary")} aria-hidden="true" />
+            <span className="truncate max-[359px]:sr-only">
+              <span className="sm:hidden">{dirty ? "Unsaved" : "Saved"}</span>
+              <span className="max-sm:hidden">{dirty ? "Unsaved changes" : "All changes saved"}</span>
+            </span>
+          </span>
+
+          <div className="flex shrink-0 items-center gap-2">
+            {/* Resume PDF of the SAVED portfolio */}
+            <a
+              href={`/api/resume/${username}`}
+              className={cn(buttonVariants({ variant: "ghost" }), "h-10 px-3")}
+              title={dirty ? "Save first: the PDF uses your saved portfolio" : "Download your resume as PDF"}
+            >
+              <FileDownIcon /> <span className="max-sm:sr-only">PDF</span>
+            </a>
+            <Button variant="outline" className="h-10 px-4" onClick={togglePublished} disabled={saving}>
+              {status === "published" ? "Unpublish" : "Publish"}
+            </Button>
+            <Button className="h-10 px-5" onClick={save} disabled={!dirty || saving}>
+              {saving ? "Saving…" : "Save"}
+            </Button>
+          </div>
         </div>
       </div>
 
       {/* ---------- Phone / tablet: switch between editing and preview ---------- */}
-      <div className="grid grid-cols-2 rounded-lg border bg-card p-1 xl:hidden">
+      <div className="grid grid-cols-2 rounded-xl border bg-card p-1 shadow-xs xl:hidden">
         {(
           [
             { id: "edit", label: "Edit", Icon: PencilIcon },
@@ -231,9 +261,10 @@ export function PortfolioEditor({
             key={id}
             type="button"
             onClick={() => setMobilePane(id)}
+            aria-pressed={mobilePane === id}
             className={cn(
-              "inline-flex items-center justify-center gap-2 rounded-md py-1.5 text-sm text-muted-foreground",
-              mobilePane === id && "bg-primary text-primary-foreground",
+              "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg text-sm font-medium text-muted-foreground transition-colors",
+              mobilePane === id && "bg-primary text-primary-foreground shadow-sm",
             )}
           >
             <Icon className="size-4" /> {label}
@@ -245,12 +276,17 @@ export function PortfolioEditor({
         {/* ---------- Left: the forms ---------- */}
         <div className={cn("min-w-0", mobilePane === "preview" && "hidden xl:block")}>
           <Tabs value={tab} onValueChange={(value) => setTab(value as TabId)} className="gap-5">
-            {/* Tabs wrap onto a second row on small screens instead of scrolling. */}
-            <TabsList variant="line" className="w-full flex-wrap justify-start gap-y-3 border-b pb-2 group-data-horizontal/tabs:h-auto">
-              {TABS.map((t) => (
-                <TabsTrigger key={t.id} value={t.id} className="flex-none px-2.5">
-                  {t.label}
-                  {errorTabs.has(t.id) && <span className="size-1.5 rounded-full bg-destructive" aria-label="has errors" />}
+            {/* Pills that scroll sideways on a phone (the strip bleeds to the screen edges). */}
+            <TabsList className="-mx-4 h-auto w-auto justify-start gap-1.5 overflow-x-auto bg-transparent p-0 px-4 pb-1 [scrollbar-width:none] group-data-horizontal/tabs:h-auto sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+              {TABS.map(({ id, label, Icon }) => (
+                <TabsTrigger
+                  key={id}
+                  value={id}
+                  className="h-auto flex-none gap-2 rounded-full border-border bg-card px-3.5 py-2 text-sm shadow-xs data-active:border-primary data-active:bg-primary data-active:text-primary-foreground data-active:shadow-sm dark:data-active:border-primary dark:data-active:bg-primary dark:data-active:text-primary-foreground"
+                >
+                  <Icon className="size-4" aria-hidden="true" />
+                  {label}
+                  {errorTabs.has(id as TabId) && <span className="size-1.5 rounded-full bg-destructive" aria-label="has errors" />}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -299,7 +335,7 @@ export function PortfolioEditor({
         {/* ---------- Right: live preview (sticks while you scroll) ---------- */}
         <div
           className={cn(
-            "h-[calc(100dvh-8rem)] min-w-0 xl:sticky xl:top-6 xl:h-[calc(100dvh-3rem)]",
+            "h-[calc(100dvh-14rem)] min-h-[26rem] min-w-0 xl:sticky xl:top-20 xl:h-[calc(100dvh-7rem)]",
             mobilePane === "edit" && "hidden xl:block",
           )}
         >

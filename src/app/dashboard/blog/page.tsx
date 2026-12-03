@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { NotebookPenIcon, PlusIcon } from "lucide-react";
+import { ChevronRightIcon, NotebookPenIcon, PlusIcon } from "lucide-react";
+import { EmptyState, PageHeader } from "@/components/dashboard/ui";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { connectDB } from "@/lib/db";
@@ -23,37 +24,47 @@ export default async function BlogListPage() {
     .lean<Row[]>();
 
   return (
-    <div className="mx-auto grid max-w-3xl gap-8">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="grid gap-2">
-          <h1 className="text-4xl font-semibold tracking-tight">Blog</h1>
-          <p className="text-muted-foreground">
-            Write about projects, hackathons and what you learn. Published posts appear at /u/{portfolio.username}/blog.
-          </p>
-        </div>
-        <Link href="/dashboard/blog/new" className={cn(buttonVariants(), "h-9 px-4")}>
-          <PlusIcon /> New post
-        </Link>
-      </header>
+    <div className="mx-auto grid grid-cols-1 max-w-3xl gap-6 sm:gap-8">
+      <PageHeader
+        icon={NotebookPenIcon}
+        eyebrow="Blog"
+        title="Blog"
+        description={`Write about projects, hackathons and what you learn. Published posts appear at /u/${portfolio.username}/blog.`}
+        actions={
+          <Link href="/dashboard/blog/new" className={cn(buttonVariants(), "h-10 px-4 max-sm:w-full")}>
+            <PlusIcon /> New post
+          </Link>
+        }
+      />
 
       {posts.length === 0 ? (
-        <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed p-12 text-center">
-          <NotebookPenIcon className="size-8 text-muted-foreground" />
-          <p className="font-medium">No posts yet</p>
-          <p className="max-w-sm text-sm text-muted-foreground">
-            A short post about your final-year project is a great first one.
-          </p>
-        </div>
+        <EmptyState
+          icon={NotebookPenIcon}
+          title="No posts yet"
+          action={
+            <Link href="/dashboard/blog/new" className={cn(buttonVariants(), "h-10 px-4")}>
+              <PlusIcon /> Write your first post
+            </Link>
+          }
+        >
+          A short post about your final-year project is a great first one.
+        </EmptyState>
       ) : (
-        <ul className="divide-y rounded-2xl border bg-card">
+        <ul className="grid gap-3">
           {posts.map((post) => (
             <li key={String(post._id)}>
-              <Link href={`/dashboard/blog/${String(post._id)}`} className="flex items-center justify-between gap-4 p-5 hover:bg-muted/40">
-                <div className="grid min-w-0 gap-0.5">
-                  <p className="truncate font-medium">{post.title}</p>
-                  <p className="text-sm text-muted-foreground">Edited {formatDateTime(post.updatedAt)}</p>
+              <Link href={`/dashboard/blog/${String(post._id)}`} className="surface surface-link group flex items-center gap-4 p-4 sm:p-5">
+                <span className="icon-chip size-11 rounded-xl max-sm:hidden">
+                  <NotebookPenIcon className="size-5" aria-hidden="true" />
+                </span>
+                <div className="grid min-w-0 flex-1 gap-1">
+                  <p className="font-heading text-base leading-snug font-semibold break-words sm:text-lg">{post.title}</p>
+                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                    <Badge variant={post.published ? "default" : "secondary"}>{post.published ? "Published" : "Draft"}</Badge>
+                    <span>Edited {formatDateTime(post.updatedAt)}</span>
+                  </p>
                 </div>
-                <Badge variant={post.published ? "default" : "secondary"}>{post.published ? "Published" : "Draft"}</Badge>
+                <ChevronRightIcon className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </Link>
             </li>
           ))}

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { GlobeIcon, KeyRoundIcon, LogOutIcon, SettingsIcon, Trash2Icon, UserRoundIcon } from "lucide-react";
+import { PageHeader, SettingsSection } from "@/components/dashboard/ui";
 import { auth } from "@/lib/auth";
 import { getOrCreatePortfolio } from "@/lib/portfolio";
 import { requireUser } from "@/lib/session";
@@ -8,7 +10,6 @@ import {
   ChangePasswordForm,
   DeleteAccount,
   NameForm,
-  SettingsSection,
   SignOutEverywhere,
 } from "@/components/dashboard/account-forms";
 
@@ -24,22 +25,20 @@ export default async function SettingsPage() {
   const socialLogins = accounts.filter((a) => a.providerId !== "credential").map((a) => a.providerId);
 
   return (
-    <div className="mx-auto grid max-w-4xl gap-8">
-      <header className="grid gap-2">
-        <h1 className="text-4xl font-semibold tracking-tight">Settings</h1>
-        <p className="text-muted-foreground">Signed in as {user.email}</p>
-      </header>
+    <div className="mx-auto grid grid-cols-1 max-w-4xl gap-6 sm:gap-8">
+      <PageHeader icon={SettingsIcon} eyebrow="Settings" title="Settings" description={`Signed in as ${user.email}`} />
 
-      <div>
-        <SettingsSection title="Portfolio" description="Your public link and who can see it.">
+      <div className="grid gap-4 sm:gap-6">
+        <SettingsSection icon={GlobeIcon} title="Portfolio" description="Your public link and who can see it.">
           <PortfolioSettingsForm username={portfolio.username} isPrivate={portfolio.isPrivate} />
         </SettingsSection>
 
-        <SettingsSection title="Your name" description="Shown in the dashboard and in emails.">
+        <SettingsSection icon={UserRoundIcon} title="Your name" description="Shown in the dashboard and in emails.">
           <NameForm name={user.name} />
         </SettingsSection>
 
         <SettingsSection
+          icon={KeyRoundIcon}
           title="Password"
           description={
             hasPassword
@@ -50,11 +49,13 @@ export default async function SettingsPage() {
           {hasPassword && <ChangePasswordForm />}
         </SettingsSection>
 
-        <SettingsSection title="Sessions" description="Lost a phone or used a shared computer? End every session.">
+        <SettingsSection icon={LogOutIcon} title="Sessions" description="Lost a phone or used a shared computer? End every session.">
           <SignOutEverywhere />
         </SettingsSection>
 
         <SettingsSection
+          icon={Trash2Icon}
+          tone="danger"
           title="Delete account"
           description="Removes your account, portfolio, blog posts, messages, testimonials and analytics forever."
         >

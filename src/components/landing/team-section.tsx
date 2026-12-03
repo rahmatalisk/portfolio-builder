@@ -1,7 +1,7 @@
 /**
  * The team band: heading, a small "8 members · University" line and one photo card per
  * member (team-grid.tsx). Admins also see an "Add / edit team" button and a pencil on each
- * photo; they are only rendered for admins, and /team/edit and its actions check the
+ * photo; they are only rendered for admins, and /dashboard/team/edit and its actions check the
  * admin role again.
  */
 import Link from "next/link";
@@ -35,7 +35,7 @@ export function TeamSection({ t, lang, members, isAdmin }: Props) {
               </li>
             </ul>
             {isAdmin && (
-              <Link href="/team/edit" title={t.teamAdminOnly} className={buttonVariants({ size: "lg", className: "h-9 rounded-full px-4" })}>
+              <Link href="/dashboard/team/edit" title={t.teamAdminOnly} className={buttonVariants({ size: "lg", className: "h-9 rounded-full px-4" })}>
                 <PencilLineIcon aria-hidden="true" />
                 {t.teamManage}
               </Link>

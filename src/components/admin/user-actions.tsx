@@ -36,24 +36,24 @@ export function UserActions({ userId, name, banned, role, isSelf }: Props) {
   return (
     <div className="flex flex-wrap justify-end gap-1">
       {banned ? (
-        <Button size="sm" variant="outline" className="h-8 px-2.5" disabled={pending} onClick={() => run(() => unbanUser(userId), `${name} is unbanned.`)}>
+        <Button size="sm" variant="outline" className="h-9 px-3" disabled={pending} onClick={() => run(() => unbanUser(userId), `${name} is unbanned.`)}>
           <UndoIcon /> Unban
         </Button>
       ) : (
-        <Button size="sm" variant="outline" className="h-8 px-2.5" disabled={pending} onClick={ban}>
+        <Button size="sm" variant="outline" className="h-9 px-3" disabled={pending} onClick={ban}>
           <BanIcon /> Ban
         </Button>
       )}
       {role === "admin" ? (
-        <Button size="sm" variant="ghost" className="h-8 px-2.5" disabled={pending} onClick={() => run(() => setUserRole(userId, "user"), `${name} is now a normal user.`)}>
+        <Button size="sm" variant="ghost" className="h-9 px-3" disabled={pending} onClick={() => run(() => setUserRole(userId, "user"), `${name} is now a normal user.`)}>
           <ShieldOffIcon /> Remove admin
         </Button>
       ) : (
-        <Button size="sm" variant="ghost" className="h-8 px-2.5" disabled={pending} onClick={() => run(() => setUserRole(userId, "admin"), `${name} is now an admin.`)}>
+        <Button size="sm" variant="ghost" className="h-9 px-3" disabled={pending} onClick={() => run(() => setUserRole(userId, "admin"), `${name} is now an admin.`)}>
           <ShieldCheckIcon /> Make admin
         </Button>
       )}
-      <Button size="icon-sm" variant="ghost" aria-label={`Delete ${name}`} className="text-muted-foreground hover:text-destructive" disabled={pending} onClick={remove}>
+      <Button size="icon" variant="ghost" aria-label={`Delete ${name}`} className="text-muted-foreground hover:text-destructive" disabled={pending} onClick={remove}>
         <Trash2Icon />
       </Button>
     </div>

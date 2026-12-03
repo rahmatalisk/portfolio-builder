@@ -208,7 +208,7 @@ export const testimonialSchema = z.object({
   message: z.string().trim().min(20, "Write at least 20 characters").max(600, "Keep it under 600 characters"),
 });
 
-/* ---------- Team card ("Meet Group A" on the home page, filled in at /team/edit) ---------- */
+/* ---------- Team card ("Meet Group A" on the home page, filled in at /dashboard/team/edit) ---------- */
 
 /** A person's name: trimmed, with runs of spaces made single ("Md   Ali" → "Md Ali"). */
 const personName = z

@@ -1,6 +1,6 @@
 /**
  * The team as the website shows it: the base list (lib/team.ts) with whatever
- * was saved at /team/edit laid on top, followed by anyone an admin added.
+ * was saved at /dashboard/team/edit laid on top, followed by anyone an admin added.
  *
  * The home page must never break because of this, so a slow or failing
  * database simply gives the base list (names and known student IDs).

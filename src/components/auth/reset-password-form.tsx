@@ -53,7 +53,7 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
       <form onSubmit={onSubmit} noValidate className="grid gap-5">
         <Field label="New password" name="password" type="password" autoComplete="new-password" error={errors.password} />
         <Field label="Repeat new password" name="confirm" type="password" autoComplete="new-password" error={errors.confirm} />
-        <SubmitButton loading={loading}>Save new password</SubmitButton>
+        <SubmitButton loading={loading} needsJs>Save new password</SubmitButton>
       </form>
     </div>
   );

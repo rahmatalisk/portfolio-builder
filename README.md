@@ -19,14 +19,12 @@ pick a template and share it at `/u/their-name`. Built with **free services only
 | 8 | Rakib Hasan | 261-0212-028 |
 
 The "Meet Group A" section of the home page has one photo card per member: profile photo, name,
-student ID and phone number. Cards are changed at **`/team/edit`** (the photo needs the `CLOUDINARY_*` keys):
+student ID and phone number. Cards are changed at **`/dashboard/team/edit`** (the photo needs the `CLOUDINARY_*` keys):
 
 - Every logged-in user can also see the cards in the dashboard (**Team** in the sidebar).
-- **Admins** see an **Add / edit team** button in that section and on the Team page (nobody else does). They can
-  edit any card, choose profile photos, add new members and remove the ones they added. No code needed.
-- **Group members** can open `/team/edit` themselves, pick their name and type the team access
-  code. Set a secret word in `TEAM_ACCESS_CODE` (`.env.local`, and on Vercel) and share it with the
-  group. Without it, the form is switched off for non-admins.
+- **Only admins** can change them. They see an **Add / edit team** button in that section and on the Team page (nobody
+  else does) and a pencil on each card. They can edit any card, choose profile photos, add new members and remove the
+  ones they added. The server checks the admin role on every save and every photo upload.
 
 > Read [ARCHITECTURE.md](ARCHITECTURE.md) for the folder structure, database
 > models, page list and the reasons behind each choice.
@@ -406,7 +404,7 @@ git push -u origin main
 | `NEXT_PUBLIC_APP_URL` | `https://YOUR-APP.vercel.app` (no slash at the end) |
 | `BETTER_AUTH_URL` | the same `https://YOUR-APP.vercel.app` |
 | `BETTER_AUTH_SECRET` | a **new** secret (run the `node -e …` command again) |
-| `MONGODB_URI`, `GMAIL_*` or `RESEND_API_KEY` + `EMAIL_FROM`, `CLOUDINARY_*`, `GEMINI_*`, `ADMIN_EMAILS`, `TEAM_ACCESS_CODE` | same as on your computer |
+| `MONGODB_URI`, `GMAIL_*` or `RESEND_API_KEY` + `EMAIL_FROM`, `CLOUDINARY_*`, `GEMINI_*`, `ADMIN_EMAILS` | same as on your computer |
 | `GOOGLE_*`, `GITHUB_*` | see step 3 |
 
 5. Click **Deploy**. The first build takes 1–2 minutes.

@@ -29,19 +29,22 @@ export default async function TestimonialPage({ params }: PageProps<"/testimonia
   const name = portfolio.profile?.name || owner.name;
 
   return (
-    <div className="min-h-dvh px-6 py-8">
+    <div className="dash-canvas min-h-dvh px-4 py-6 sm:px-6 sm:py-8">
       <Logo />
-      <main className="mx-auto grid max-w-lg gap-8 py-12">
-        <header className="grid gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+      <main className="mx-auto grid max-w-lg grid-cols-1 gap-6 py-8 sm:gap-8 sm:py-12">
+        <header className="grid gap-3">
+          <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Testimonial</p>
+          <h1 className="font-heading text-3xl leading-[1.1] font-semibold tracking-tight sm:text-4xl">
             Write a testimonial for <span className="inline-block">{name}</span>
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-muted-foreground sm:text-lg">
             A few honest sentences about working or studying together. It is shown on <span className="inline-block">{name}&apos;s</span> portfolio only after
             they approve it.
           </p>
         </header>
-        <TestimonialForm token={token} ownerName={name} />
+        <div className="surface p-5 sm:p-7">
+          <TestimonialForm token={token} ownerName={name} />
+        </div>
       </main>
     </div>
   );

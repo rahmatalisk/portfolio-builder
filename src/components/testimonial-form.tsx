@@ -15,9 +15,11 @@ export function TestimonialForm({ token, ownerName }: { token: string; ownerName
 
   if (state.status === "success") {
     return (
-      <div role="status" className="grid justify-items-start gap-3 rounded-2xl border bg-card p-6">
-        <CheckCircle2Icon className="size-8 text-primary" />
-        <h2 className="text-2xl font-semibold">Thank you!</h2>
+      <div role="status" className="grid justify-items-start gap-3">
+        <span className="icon-chip size-12 rounded-2xl">
+          <CheckCircle2Icon className="size-6" aria-hidden="true" />
+        </span>
+        <h2 className="font-heading text-2xl font-semibold">Thank you!</h2>
         <p className="text-muted-foreground">
           {ownerName} will read your testimonial and approve it before it appears on their portfolio.
         </p>

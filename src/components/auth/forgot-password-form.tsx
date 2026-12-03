@@ -59,7 +59,7 @@ export function ForgotPasswordForm() {
           </div>
           <form onSubmit={onSubmit} noValidate className="grid gap-5">
             <Field label="Email" name="email" type="email" autoComplete="email" error={error} />
-            <SubmitButton loading={loading}>Send reset link</SubmitButton>
+            <SubmitButton loading={loading} needsJs>Send reset link</SubmitButton>
           </form>
         </>
       )}

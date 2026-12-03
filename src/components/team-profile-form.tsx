@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, useState, useTransition } from "react";
 import Link from "next/link";
-import { CheckCircle2Icon, InfoIcon, Trash2Icon } from "lucide-react";
+import { CheckCircle2Icon, ChevronDownIcon, Trash2Icon } from "lucide-react";
 import { deleteTeamMember, saveTeamProfile, type TeamProfileState } from "@/actions/team";
 import { Field } from "@/components/form/field";
 import { SubmitButton } from "@/components/form/submit-button";
@@ -23,21 +23,18 @@ const EMPTY: Omit<TeamFormMember, "name"> = { studentId: "", phone: "", photo: "
 
 type Props = {
   members: TeamFormMember[];
-  /** Admins skip the access code and can add / remove members. (The server checks this again.) */
-  isAdmin: boolean;
-  codeConfigured: boolean;
   initialMember: string;
 };
 
 /**
- * Form for /team/edit. Pick a name and the saved details appear;
- * change them and press Save. The home page shows them straight away.
+ * Form for /dashboard/team/edit (admins only; the server checks the role again on every save).
+ * Pick a name and the saved details appear; change them and press Save.
+ * The home page shows them straight away.
  */
-export function TeamProfileForm({ members, isAdmin, codeConfigured, initialMember }: Props) {
+export function TeamProfileForm({ members, initialMember }: Props) {
   const initial: TeamProfileState = { status: "idle" };
   const [state, formAction, pending] = useActionState(saveTeamProfile, initial);
   const [selected, setSelected] = useState(initialMember);
-  const [code, setCode] = useState("");
   const [removal, setRemoval] = useState<TeamProfileState>(initial);
   const [removing, startRemoving] = useTransition();
   const errors = state.errors ?? {};
@@ -78,18 +75,6 @@ export function TeamProfileForm({ members, isAdmin, codeConfigured, initialMembe
 
   return (
     <form onSubmit={handleSubmit} noValidate className="grid gap-5">
-      {/* Honeypot: hidden from people, bots fill it in. */}
-      <div aria-hidden="true" className="absolute -left-[9999px]">
-        <input name="website" tabIndex={-1} autoComplete="off" />
-      </div>
-
-      {!isAdmin && !codeConfigured && (
-        <div role="alert" className="flex gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
-          <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <p>Editing your own card is switched off for now. Ask the site admin: admins can log in and edit every card.</p>
-        </div>
-      )}
-
       {notice.status === "success" && (
         <div role="status" className="flex gap-3 rounded-xl border border-primary/30 bg-primary/8 p-4 text-sm">
           <CheckCircle2Icon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
@@ -103,40 +88,31 @@ export function TeamProfileForm({ members, isAdmin, codeConfigured, initialMembe
       )}
 
       <div className="grid gap-2">
-        <Label htmlFor="member">{isAdmin ? "Which member?" : "Who are you?"}</Label>
-        <select
-          id="member"
-          name="member"
-          value={selected}
-          onChange={(event) => {
-            setSelected(event.target.value);
-            setRemoval(initial);
-          }}
-          aria-invalid={Boolean(errors.member)}
-          className="h-10 w-full rounded-lg border border-input bg-card px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive md:text-sm"
-        >
-          <option value="">Choose a name</option>
-          {members.map((member) => (
-            <option key={member.name} value={member.name}>
-              {member.name}
-            </option>
-          ))}
-          {isAdmin && <option value={NEW_MEMBER}>+ Add a new member</option>}
-        </select>
+        <Label htmlFor="member">Which member?</Label>
+        <div className="relative">
+          <select
+            id="member"
+            name="member"
+            value={selected}
+            onChange={(event) => {
+              setSelected(event.target.value);
+              setRemoval(initial);
+            }}
+            aria-invalid={Boolean(errors.member)}
+            className="h-11 w-full appearance-none rounded-lg border border-input bg-card pr-10 pl-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive md:text-sm"
+          >
+            <option value="">Choose a name</option>
+            {members.map((member) => (
+              <option key={member.name} value={member.name}>
+                {member.name}
+              </option>
+            ))}
+            <option value={NEW_MEMBER}>+ Add a new member</option>
+          </select>
+          <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+        </div>
         {errors.member && <p className="text-sm text-destructive">{errors.member}</p>}
       </div>
-
-      {!isAdmin && (
-        <Field
-          label="Team access code"
-          name="code"
-          type="password"
-          autoComplete="off"
-          value={code}
-          onChange={(event) => setCode(event.target.value)}
-          error={errors.code}
-        />
-      )}
 
       {/* Remounted when you pick another name (or add a member), so the boxes show that person's saved details. */}
       <div key={`${selected}-${round}`} className="grid gap-5">
@@ -146,7 +122,7 @@ export function TeamProfileForm({ members, isAdmin, codeConfigured, initialMembe
             <p className="-mt-2 text-sm text-muted-foreground">Add the member first, then come back to choose their profile photo.</p>
           </>
         ) : (
-          selected !== "" && <TeamPhotoField member={selected} photo={current.photo} code={code} isAdmin={isAdmin} />
+          selected !== "" && <TeamPhotoField member={selected} photo={current.photo} />
         )}
 
         <div className="grid gap-5 sm:grid-cols-2">
@@ -183,12 +159,12 @@ export function TeamProfileForm({ members, isAdmin, codeConfigured, initialMembe
         </p>
       )}
 
-      <SubmitButton loading={pending} disabled={pending || (!isAdmin && !codeConfigured)}>
+      <SubmitButton loading={pending} disabled={pending || selected === ""} className="h-11">
         {adding ? "Add to the team" : "Save card"}
       </SubmitButton>
 
-      {isAdmin && removable && (
-        <Button type="button" variant="destructive" size="lg" className="h-10 w-full" disabled={removing} onClick={handleRemove}>
+      {removable && (
+        <Button type="button" variant="destructive" size="lg" className="h-11 w-full" disabled={removing} onClick={handleRemove}>
           <Trash2Icon /> Remove {selected} from the team
         </Button>
       )}

@@ -13,9 +13,6 @@ type Props = {
   member: string;
   /** The photo saved now ("" when there is none). */
   photo: string;
-  /** The access code typed in the form (admins do not need one). */
-  code: string;
-  isAdmin: boolean;
 };
 
 /**
@@ -49,7 +46,7 @@ async function shrinkPhoto(file: File): Promise<File | null> {
  * Choose or remove a member's profile photo. It goes to /api/team/photo and is saved on
  * the card as soon as it is chosen, so there is no need to press "Save card" for it.
  */
-export function TeamPhotoField({ member, photo, code, isAdmin }: Props) {
+export function TeamPhotoField({ member, photo }: Props) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -59,16 +56,10 @@ export function TeamPhotoField({ member, photo, code, isAdmin }: Props) {
   const current = shown ?? photo;
 
   async function send(fields: Record<string, string | File>) {
-    if (!isAdmin && !code) {
-      setMessage({ ok: false, text: "Type the team access code first." });
-      return;
-    }
-
     setBusy(true);
     setMessage(null);
     const data = new FormData();
     data.set("member", member);
-    data.set("code", code);
     for (const [key, value] of Object.entries(fields)) data.set(key, value);
 
     try {
@@ -106,8 +97,8 @@ export function TeamPhotoField({ member, photo, code, isAdmin }: Props) {
   return (
     <div className="grid gap-2">
       <Label htmlFor="team-photo">Profile photo</Label>
-      <div className="flex items-center gap-4 rounded-2xl border bg-card p-4">
-        <span className="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-linear-to-br from-[#1e5a44] to-[#0f221b] font-heading text-2xl font-semibold text-white/90">
+      <div className="flex items-center gap-4 rounded-2xl border bg-background/60 p-4">
+        <span className="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-full bg-linear-to-br from-[#1e5a44] to-[#0f221b] font-heading text-2xl font-semibold text-white/90 ring-4 ring-card">
           {current ? <Image src={current} alt="" fill sizes="80px" className="object-cover object-[50%_20%]" /> : initials(member)}
         </span>
 

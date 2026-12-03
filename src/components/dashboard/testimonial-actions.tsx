@@ -29,21 +29,21 @@ export function TestimonialActions({ id, status, name }: { id: string; status: S
   return (
     <div className="flex flex-wrap gap-2">
       {status !== "approved" && (
-        <Button size="sm" className="h-8 px-3" disabled={pending} onClick={() => set("approved", "Approved. It now shows on your portfolio.")}>
+        <Button size="sm" className="h-9 px-3.5" disabled={pending} onClick={() => set("approved", "Approved. It now shows on your portfolio.")}>
           <CheckIcon /> Approve
         </Button>
       )}
       {status === "pending" && (
-        <Button size="sm" variant="outline" className="h-8 px-3" disabled={pending} onClick={() => set("rejected", "Rejected. It will not be shown.")}>
+        <Button size="sm" variant="outline" className="h-9 px-3.5" disabled={pending} onClick={() => set("rejected", "Rejected. It will not be shown.")}>
           <XIcon /> Reject
         </Button>
       )}
       {status === "approved" && (
-        <Button size="sm" variant="outline" className="h-8 px-3" disabled={pending} onClick={() => set("pending", "Hidden from your portfolio.")}>
+        <Button size="sm" variant="outline" className="h-9 px-3.5" disabled={pending} onClick={() => set("pending", "Hidden from your portfolio.")}>
           <EyeOffIcon /> Hide
         </Button>
       )}
-      <Button size="sm" variant="ghost" className="h-8 px-3 text-muted-foreground hover:text-destructive" disabled={pending} onClick={remove}>
+      <Button size="sm" variant="ghost" className="h-9 px-3 text-muted-foreground hover:text-destructive" disabled={pending} onClick={remove}>
         <Trash2Icon /> Delete
       </Button>
     </div>
@@ -63,7 +63,7 @@ export function NewLinkButton() {
   }
 
   return (
-    <Button variant="ghost" className="h-9 px-3" onClick={onClick} disabled={pending}>
+    <Button variant="ghost" className="h-10 px-3.5" onClick={onClick} disabled={pending}>
       <RefreshCwIcon /> New link
     </Button>
   );

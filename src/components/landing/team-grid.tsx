@@ -3,10 +3,10 @@
  *
  * A round profile photo (or the initials on the site's dark green) sits in a double ring
  * under a soft green glow, then the name, a thin divider, the student ID and the phone
- * number (once it is added). A member without a student ID shows the placeholder 0000. Photos and details are set at /team/edit (see lib/team-profiles.ts).
+ * number (once it is added). A member without a student ID shows the placeholder 0000. Photos and details are set at /dashboard/team/edit (see lib/team-profiles.ts).
  *
  * Admins also get a small pencil on each card. It is only rendered for them,
- * and /team/edit checks the admin role again.
+ * and /dashboard/team/edit checks the admin role again.
  */
 import Image from "next/image";
 import Link from "next/link";
@@ -56,7 +56,7 @@ export function TeamGrid({
 
           {isAdmin && (
             <Link
-              href={`/team/edit?member=${encodeURIComponent(member.name)}`}
+              href={`/dashboard/team/edit?member=${encodeURIComponent(member.name)}`}
               aria-label={`${labels.edit}: ${member.name}`}
               title={labels.edit}
               className="absolute top-3 right-3 z-10 grid size-8 place-items-center rounded-full border bg-background/80 text-primary backdrop-blur transition-colors hover:bg-primary hover:text-primary-foreground"

@@ -52,7 +52,7 @@ portfolio-builder/
 │   │   │   ├── opengraph-image.tsx   # Auto-generated social share image (name, headline, skills)
 │   │   │   └── blog/…                # Public blog list + post
 │   │   ├── testimonial/[token]/page.tsx  # Testimonial request form
-│   │   ├── team/edit/page.tsx        # Admins add / edit team cards; members edit theirs with a code
+│   │   ├── team/edit/page.tsx        # Old address: redirects to /dashboard/team/edit
 │   │   │   (api/team/photo/route.ts  # sets / removes a member's profile photo)
 │   │   └── api/
 │   │       ├── auth/[...all]/route.ts    # Better Auth endpoints
@@ -62,7 +62,7 @@ portfolio-builder/
 │   ├── components/
 │   │   ├── ui/                       # shadcn/ui components (generated)
 │   │   ├── auth/                     # Login/signup forms, social buttons
-│   │   ├── dashboard/                # Sidebar, cards, charts
+│   │   ├── dashboard/                # Sidebar, cards, charts; ui.tsx has the shared PageHeader / Panel / EmptyState / StatTile
 │   │   ├── editor/                   # Editor: tabs, list editor, drag & drop, preview
 │   │   ├── templates/                # minimal / modern / creative + shared parts
 │   │   └── landing/                  # Home page: one file per section (hero, steps, templates, ...)
@@ -175,7 +175,7 @@ RateLimit            (contact form, uploads, view counting, testimonial form, te
 | `/u/[username]` | everyone | Public portfolio (SEO + OG image + contact form) |
 | `/u/[username]/blog/[slug]` | everyone | Public blog post |
 | `/testimonial/[token]` | anyone with link | Leave a testimonial |
-| `/team/edit` | admins, or Group A with `TEAM_ACCESS_CODE` | Fill in a card for "Meet Group A": student ID, phone number, profile photo. Admins can also add and remove members |
+| `/dashboard/team/edit` | admins only | Fill in a card for "Meet Group A": student ID, phone number, profile photo. Also add and remove members (`/team/edit` redirects here) |
 
 ## 5. Why these choices (viva answers)
 
@@ -417,14 +417,13 @@ Public page: only status "approved" is shown (newest 12)
 
 ```
 lib/team.ts          the 8 names + known student IDs (base list, in code)
-/team/edit           pick a name; fill student ID and phone number; choose a profile photo
+/dashboard/team/edit pick a name; fill student ID and phone number; choose a profile photo (admins only)
    saveTeamProfile():       lib/team-access.ts checkTeamAccess() → Zod → TeamProfile upsert
    POST /api/team/photo:    checkTeamAccess() → member exists? → JPG/PNG/WebP ≤ 2 MB → Cloudinary
                             → saved on the card at once (or remove=1 to delete the link)
    deleteTeamMember():      requireAdmin(); only members an admin added, never the 8 in lib/team.ts
-checkTeamAccess():   admin (session role "admin", checked on the server)  → allowed, no code
-                     everyone else → TEAM_ACCESS_CODE set? → 40 tries per visitor per hour
-                                     → code matches (constant-time)
+checkTeamAccess():   admin (session role "admin", checked on the server) → allowed
+                     logged out → 401, any other user → 403
 lib/team-profiles.ts getTeam() = base list + saved TeamProfile on top + members an admin added
                      (falls back to the base list if the database is slow or down); used by the home page
 ```
@@ -436,7 +435,7 @@ A member without a photo gets their initials on the site's dark green, so the gr
 Photo links are only used when they are https and from Cloudinary, Google or GitHub (`safePhoto()`).
 
 - **Admins only:** an "Add / edit team" button in the section header and a pencil on each photo
-  (it opens `/team/edit?member=<name>`). The same cards are in the dashboard sidebar (**Team**,
+  (it opens `/dashboard/team/edit?member=<name>`). The same cards are in the dashboard sidebar (**Team**,
   `/dashboard/team`): every logged-in user can look, only admins see the buttons. `app/page.tsx` passes `isAdmin` (session role) down, so
   the button and pencils are simply not in the HTML for everyone else. The checks that matter are in
   the page, the Server Actions and the photo route, because hiding a button is not security.

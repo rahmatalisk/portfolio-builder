@@ -15,7 +15,7 @@ const tick = { fill: "var(--muted-foreground)", fontSize: 12 };
 
 function TooltipBox({ title, value }: { title: string; value: string }) {
   return (
-    <div className="rounded-lg border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-md">
+    <div className="rounded-xl border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-lg">
       <p className="text-muted-foreground">{title}</p>
       <p className="font-semibold tabular-nums">{value}</p>
     </div>
@@ -27,10 +27,16 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 /** Page views per day (area chart with a hover crosshair). */
 export function ViewsChart({ data }: { data: { label: string; views: number }[] }) {
   return (
-    <div className="h-64 w-full">
+    <div className="h-56 w-full sm:h-64">
       <ResponsiveContainer>
-        <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
-          <CartesianGrid vertical={false} stroke="var(--border)" />
+        <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -20 }}>
+          <defs>
+            <linearGradient id="views-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.32} />
+              <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0.02} />
+            </linearGradient>
+          </defs>
+          <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 5" />
           <XAxis dataKey="label" tick={tick} tickLine={false} axisLine={false} minTickGap={28} />
           <YAxis allowDecimals={false} tick={tick} tickLine={false} axisLine={false} width={40} />
           <Tooltip
@@ -46,8 +52,7 @@ export function ViewsChart({ data }: { data: { label: string; views: number }[] 
             dataKey="views"
             stroke="var(--chart-1)"
             strokeWidth={2}
-            fill="var(--chart-1)"
-            fillOpacity={0.12}
+            fill="url(#views-fill)"
             dot={false}
             activeDot={{ r: 5, fill: "var(--chart-1)", stroke: "var(--card)", strokeWidth: 2 }}
             animationDuration={400}

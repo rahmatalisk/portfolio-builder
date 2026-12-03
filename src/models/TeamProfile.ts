@@ -1,5 +1,5 @@
 /**
- * TeamProfile model – what was saved on /team/edit for one member of Group A.
+ * TeamProfile model – what was saved on /dashboard/team/edit for one member of Group A.
  * One document per member; `member` is the name (one of the 8 in lib/team.ts,
  * or a member an admin added).
  */

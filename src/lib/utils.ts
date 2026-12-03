@@ -1,6 +1,16 @@
 // `cn()` joins Tailwind class names and removes conflicts (used by shadcn/ui).
 export { cn } from "cn";
 
+/** "Abdul Bari" → "AB" (shown when there is no profile photo). Works in server and client code. */
+export function nameInitials(name: string) {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]!.toUpperCase())
+    .join("");
+}
+
 /** Dates are shown in Bangladesh time, even though Vercel's servers use UTC. */
 export const APP_TIME_ZONE = "Asia/Dhaka";
 
